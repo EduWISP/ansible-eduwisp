@@ -150,6 +150,15 @@
       ansible.builtin.debug:
         msg: "{{ eduwisp_demo_result.stdout_lines | last }}"
 
+- name: APK dell'app dello studente, installata dal DPC (ADR-0023)
+  ansible.builtin.copy:
+    src: "{{ eduwisp_android_student_app_apk }}"
+    dest: "{{ eduwisp_home }}/dpc/eduwisp-studente.apk"
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0640"
+  when: eduwisp_android_student_app_apk | length > 0
+
 - name: APK del DPC per la registrazione con il QR code
   when: eduwisp_android_dpc_apk | length > 0
   block:
