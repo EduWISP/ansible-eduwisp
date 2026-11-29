@@ -91,6 +91,10 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = "{{ eduwisp_home }}/media"
 EDUWISP_PRIVATE_MEDIA_ROOT = "/var/lib/eduwisp/privato"
 FILE_UPLOAD_PERMISSIONS = 0o640
+{% if eduwisp_android_dpc_apk | length > 0 %}
+# Il DPC pubblicato per il QR code si aggiorna anche sui tablet già registrati (ADR-0020)
+EDUWISP_DPC_APK = "{{ eduwisp_home }}/dpc/eduwisp-dpc.apk"
+{% endif %}
 {% if eduwisp_android_student_app_apk | length > 0 %}
 # App EduWISP Studente installata dal DPC su ogni tablet (ADR-0023)
 EDUWISP_STUDENT_APP_APK = "{{ eduwisp_home }}/dpc/eduwisp-studente.apk"

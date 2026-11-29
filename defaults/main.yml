@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "0.10.1"
+eduwisp_platform_release: "0.10.2"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -41,7 +41,8 @@ eduwisp_android_dpc:
   # Impronta SHA-256 del certificato di firma, in base64url (apksigner verify --print-certs).
   signature_checksum: ""
 # APK firmato del DPC sul computer da cui si lancia Ansible: il ruolo lo pubblica in /dpc/,
-# da dove i tablet lo scaricano durante la registrazione con il QR code. Vuoto = non pubblicato.
+# da dove i tablet lo scaricano durante la registrazione con il QR code; i tablet già registrati
+# si aggiornano da soli a questo APK quando ha una versione più recente. Vuoto = non pubblicato.
 eduwisp_android_dpc_apk: ""
 # APK dell'app EduWISP Studente, firmato con la stessa chiave del DPC (ADR-0023), sul computer
 # da cui si lancia Ansible. Il DPC la scarica (con la credenziale del tablet, non da /dpc/) e la
