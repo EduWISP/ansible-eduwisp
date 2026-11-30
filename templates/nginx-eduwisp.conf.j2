@@ -91,15 +91,19 @@ upstream eduwisp_app {
     }
 {% endif %}
 {% if eduwisp_family %}
-    # Collegamento del telefono del figlio con il codice monouso (ADR-0024): pochi tentativi.
-    location = /api/family/v1/telefono/collega {
+    # Codici monouso (ADR-0024): collegamento del telefono del figlio e invito dell'altro
+    # genitore. Pochi tentativi, come per l'accesso.
+    location ~ ^/api/family/v1/(telefono/collega|inviti/accetta)$ {
         limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+        access_log off;
 {{ proxy }}
     }
     # Tessere della mappa per l'app EduWISP Famiglia: le chiede il server, con cache, così
     # OpenStreetMap non vede i telefoni delle famiglie. Solo i livelli di zoom usati dall'app.
     location ~ "^/tiles/(1[0-8])/([0-9]{1,6})/([0-9]{1,6})\.png$" {
         limit_req zone=eduwisp_tiles_limite burst={{ eduwisp_ratelimit_tiles_burst }} nodelay;
+        # Le coordinate delle tessere dicono dove si trova il figlio: niente registro.
+        access_log off;
         # Senza variabili in proxy_pass: il nome si risolve all'avvio, nessun resolver da configurare.
         rewrite ^/tiles/(.*)$ /$1 break;
         proxy_pass {{ eduwisp_map_tiles_upstream }};
@@ -126,6 +130,12 @@ upstream eduwisp_app {
         add_header Cache-Control "public, max-age=86400" always;
     }
     location /tiles/ { return 404; }
+    # Telefoni dei figli: indirizzo IP e orari dicono dove sono. Solo i familiari vedono questi
+    # dati, mai la scuola (ADR-0024): niente registro degli accessi.
+    location /api/family/v1/telefono/ {
+        access_log off;
+{{ proxy }}
+    }
 {% if eduwisp_android_family_app_apk | length > 0 %}
     # App per il telefono del figlio, distribuita fuori da Google Play (ADR-0024).
     location = /app/eduwisp-controllo-familiare.apk {

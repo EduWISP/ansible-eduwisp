@@ -58,3 +58,15 @@
     # Controllo familiare completo dal rilascio 0.11.0 (ADR-0024): per la demo sulla stessa
     # installazione; in produzione un'istanza separata.
     eduwisp_family: "{{ 'eduwisp-family' in eduwisp_moduli_voluti }}"
+
+- name: Il controllo familiare non sta sul server della scuola
+  ansible.builtin.assert:
+    that: >-
+      not (eduwisp_family | bool) or eduwisp_environment_notice | length > 0
+      or eduwisp_family_instance_separate | bool
+    fail_msg: >-
+      eduwisp-family (posizione e uso dei telefoni dei figli) non va installato sul server
+      della scuola: la scuola non deve mai vedere questi dati (ADR-0024). Usa un'istanza
+      separata con eduwisp_family_instance_separate: true; sulla stessa installazione solo
+      in un ambiente di prova con soli dati fittizi (eduwisp_environment_notice).
+    quiet: true

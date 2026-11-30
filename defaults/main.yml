@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "0.11.0"
+eduwisp_platform_release: "0.11.1"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -51,6 +51,11 @@ eduwisp_android_student_app_apk: ""
 # APK dell'app per il telefono del figlio (eduwisp-family-android, ADR-0024), pubblicato in
 # /app/eduwisp-controllo-familiare.apk per l'installazione fuori da Google Play. Vuoto = non pubblicato.
 eduwisp_android_family_app_apk: ""
+# Il controllo familiare completo (eduwisp-family) va su un'istanza separata da quella della
+# scuola, che non deve mai vedere posizione e uso dei telefoni dei figli (ADR-0024). Mettere
+# true solo sull'istanza dedicata alle famiglie; senza, il ruolo lo accetta solo in un ambiente
+# di prova (eduwisp_environment_notice), come la demo.
+eduwisp_family_instance_separate: false
 
 # Mappa dell'app EduWISP Famiglia (controllo familiare): il server fa da proxy con cache alle
 # tessere. OpenStreetMap chiede un User-Agent che identifichi il progetto e un uso moderato

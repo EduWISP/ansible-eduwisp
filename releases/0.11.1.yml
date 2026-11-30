@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 0.11.1 della piattaforma EduWISP: secondo genitore nel controllo familiare
+# (codice di invito, ADR-0024); solo per la demo, in produzione un'istanza separata.
+# Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: c6baf2b71cf0ab3d6ffcd48bae140dd8284b8e78 }
+  - { name: eduwisp-users, version: 37e753aae1b11b17b8db44a96ebcf4375c0b0abd }
+  - { name: eduwisp-audit, version: 07493ed7859a776857598f9992f1042fe762c47a }
+  - { name: eduwisp-school, version: 040ea3381fef0e8d24616f262121d5c47d19a163 }
+  - { name: eduwisp-devices, version: c8adc29045679559aabfea22bcb5344a0ed41da9 }
+  - { name: eduwisp-apps, version: c2ff27d4e539b82b44e2465f62e02144370fa9a7 }
+  - { name: eduwisp-portal, version: 72bbd581e912e88a5972363a38ca3d92941c5305 }
+  - { name: eduwisp-api, version: 349e15e09dccbf33e9b82038e9b1ebb0ebf28fbb }
+  - { name: eduwisp-family, version: 5fbc4906923567681bfe7c7b5005fbcfd8fb2e66 }
