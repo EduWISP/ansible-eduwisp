@@ -20,6 +20,38 @@ def family_controlli():
     call_command("family_controlli")
 
 
+{% if eduwisp_demo_data | bool %}
+@app.task(name="eduwisp.demo_telefono_vivo")
+def demo_telefono_vivo():
+    """Solo demo (dati fittizi, ADR-0015): il telefono di esempio dell'utente «demo» resta attivo.
+
+    Aggiorna ultimo contatto e posizione (stesso luogo pubblico), crea l'uso del giorno e toglie
+    gli avvisi di silenzio, così chi prova la demo vede un telefono che comunica.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+    from eduwisp_family.models import Alert, AlertKind, FamilyDevice, LastLocation, UsageDay
+
+    adesso = timezone.now()
+    oggi = timezone.localdate(adesso)
+    for telefono in FamilyDevice.objects.filter(
+        child__guardians__user__username="demo", released_at__isnull=True
+    ):
+        telefono.last_seen_at = adesso
+        telefono.silent_alerted_at = None
+        telefono.save(update_fields=["last_seen_at", "silent_alerted_at"])
+        LastLocation.objects.filter(device=telefono).update(taken_at=adesso)
+        Alert.objects.filter(device=telefono, kind=AlertKind.SILENZIO).delete()
+        if not UsageDay.objects.filter(device=telefono, day=oggi).exists():
+            ieri = UsageDay.objects.filter(device=telefono, day=oggi - timedelta(days=1))
+            UsageDay.objects.bulk_create(
+                UsageDay(device=telefono, day=oggi, package=u.package, name=u.name, seconds=u.seconds)
+                for u in ieri
+            )
+
+
+{% endif %}
 {% endif %}
 @app.task(name="eduwisp.ping")
 def ping():
