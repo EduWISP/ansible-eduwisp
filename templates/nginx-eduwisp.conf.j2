@@ -91,8 +91,9 @@ upstream eduwisp_app {
     }
 {% endif %}
 {% if eduwisp_family %}
-    # Collegamento del telefono del figlio con il codice monouso (ADR-0024): pochi tentativi.
-    location = /api/family/v1/telefono/collega {
+    # Codici monouso (ADR-0024): collegamento del telefono del figlio e invito dell'altro
+    # genitore. Pochi tentativi, come per l'accesso.
+    location ~ ^/api/family/v1/(telefono/collega|inviti/accetta)$ {
         limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
 {{ proxy }}
     }
