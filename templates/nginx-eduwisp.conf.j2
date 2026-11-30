@@ -116,6 +116,7 @@ upstream eduwisp_app {
         proxy_hide_header X-Cache-Hits;
         proxy_hide_header X-Served-By;
         proxy_hide_header X-Timer;
+        proxy_hide_header X-Tilerender;
         proxy_cache eduwisp_tiles;
         proxy_cache_valid 200 7d;
         proxy_cache_valid any 1m;
