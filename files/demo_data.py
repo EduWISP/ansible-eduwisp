@@ -510,6 +510,14 @@ def controllo_familiare_demo():
     ExtraTimeRequest.objects.create(
         child=figlia, device=telefono, minutes=30, note="per finire la ricerca di scienze"
     )
+    # Il gioco ora bloccato era stato usato: così l'app mostra il nome e non l'identificativo
+    UsageDay.objects.create(
+        device=telefono,
+        day=oggi - timedelta(days=5),
+        package="org.example.giococasuale",
+        name="Gioco (esempio)",
+        seconds=3600,
+    )
 
 
 if os.environ.get("EDUWISP_DEMO_RESET") == "1":
