@@ -15,4 +15,4 @@ eduwisp_platform_modules:
   - { name: eduwisp-apps, version: c2ff27d4e539b82b44e2465f62e02144370fa9a7 }
   - { name: eduwisp-portal, version: 72bbd581e912e88a5972363a38ca3d92941c5305 }
   - { name: eduwisp-api, version: 349e15e09dccbf33e9b82038e9b1ebb0ebf28fbb }
-  - { name: eduwisp-family, version: e1decf475eecc9a789b4aeb64c4d5822543a35d5 }
+  - { name: eduwisp-family, version: 5fbc4906923567681bfe7c7b5005fbcfd8fb2e66 }
