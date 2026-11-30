@@ -27,6 +27,7 @@ Ruolo Ansible per installare e aggiornare EduWISP su Debian GNU/Linux 13 (Trixie
 | Backup | **BorgBackup** cifrato (repokey-blake2): dump notturno del database e della configurazione, conservazione 7/4/6, **prova di ripristino automatica mensile** in un database temporaneo. Archivio remoto via SSH sul **server di backup dedicato** ([`ansible-eduwisp-backup`](https://github.com/EduWISP/ansible-eduwisp-backup), ADR-0017), in sola aggiunta; l'archivio locale resta solo per le prove |
 | Monitoraggio e avvisi | **Monit** (servizi, disco, memoria, carico, risposta HTTPS e scadenza del certificato), invio della posta con **msmtp** tramite un relay SMTP autenticato, **avviso immediato** se il backup o la prova di ripristino falliscono, **riepilogo quotidiano** di sicurezza (allarmi Suricata, fail2ban, backup, certificato, aggiornamenti) |
 | API per le app mobili | Dal rilascio 0.8.0: [`eduwisp-api`](https://github.com/EduWISP/eduwisp-api), `/api/app/v1/` con gli stessi permessi del portale, accesso con limite di tentativi (ADR-0022) |
+| Controllo familiare completo | Dal rilascio 0.11.0: [`eduwisp-family`](https://github.com/EduWISP/eduwisp-family), `/api/family/v1/` con limite sui codici di collegamento, controlli periodici con Celery Beat, proxy con cache delle tessere OpenStreetMap su `/tiles/` per la mappa dell'app EduWISP Famiglia, APK dell'app del figlio in `/app/eduwisp-controllo-familiare.apk` (`eduwisp_android_family_app_apk`). Sulla stessa installazione **solo per la demo**; in produzione un'istanza separata (ADR-0024) |
 | App consentite | Dal rilascio 0.5.0: [`eduwisp-apps`](https://github.com/EduWISP/eduwisp-apps), elenco di app consentite per istituto, indirizzo e classe e sblocchi temporanei dei docenti (ADR-0019) |
 | Interfaccia per ruoli | Dal rilascio 0.3.0: [`eduwisp-portal`](https://github.com/EduWISP/eduwisp-portal) con le pagine di dirigente, docente e famiglia, l'area dell'amministratore e il **«vedi come» in sola lettura**, registrato in [`eduwisp-audit`](https://github.com/EduWISP/eduwisp-audit) (ADR-0018); accesso da `/accedi/` con lo stesso limite di richieste dell'amministrazione |
 | Amministratore | Creato o aggiornato da Ansible con la password presa dal vault (almeno 12 caratteri), senza mai mostrarla nei log |
@@ -101,7 +102,7 @@ Le versioni dei moduli sono fissate da un **rilascio della piattaforma** ([`rele
 Per aggiornare basta un comando:
 
 ```bash
-ANSIBLE_ROLES_PATH=.. ansible-playbook -i ~/eduwisp-inventory.yml examples/aggiorna.yml -e eduwisp_platform_release=0.10.2
+ANSIBLE_ROLES_PATH=.. ansible-playbook -i ~/eduwisp-inventory.yml examples/aggiorna.yml -e eduwisp_platform_release=0.11.0
 ```
 
 La procedura:

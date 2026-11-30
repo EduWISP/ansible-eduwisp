@@ -18,6 +18,9 @@ urlpatterns = [
 {% if eduwisp_api %}
     path("", include("eduwisp_api.urls")),
 {% endif %}
+{% if eduwisp_family %}
+    path("", include("eduwisp_family.urls")),
+{% endif %}
 {% if eduwisp_portal %}
     path("", include("eduwisp_portal.urls")),
 {% endif %}

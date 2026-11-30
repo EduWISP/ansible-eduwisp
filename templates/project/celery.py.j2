@@ -11,6 +11,16 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 
+{% if eduwisp_family %}
+@app.task(name="eduwisp.family_controlli")
+def family_controlli():
+    """Controllo familiare completo (ADR-0024): avvisi per i telefoni muti e pulizia."""
+    from django.core.management import call_command
+
+    call_command("family_controlli")
+
+
+{% endif %}
 @app.task(name="eduwisp.ping")
 def ping():
     """Attività di prova: verifica che worker e coda funzionino."""
