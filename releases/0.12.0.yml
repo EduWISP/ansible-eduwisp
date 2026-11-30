@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 0.12.0 della piattaforma EduWISP: sicurezza (ADR-0025). Verifica in due passaggi
+# (TOTP), posizione cifrata e registro degli accessi alla posizione, accesso all'amministrazione
+# solo dal portale.
+# Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: c6baf2b71cf0ab3d6ffcd48bae140dd8284b8e78 }
+  - { name: eduwisp-users, version: 56904a4b114211eb3e2899677009cdc1985175e2 }
+  - { name: eduwisp-audit, version: 07493ed7859a776857598f9992f1042fe762c47a }
+  - { name: eduwisp-school, version: 040ea3381fef0e8d24616f262121d5c47d19a163 }
+  - { name: eduwisp-devices, version: c8adc29045679559aabfea22bcb5344a0ed41da9 }
+  - { name: eduwisp-apps, version: c2ff27d4e539b82b44e2465f62e02144370fa9a7 }
+  - { name: eduwisp-portal, version: e355c8ee2397df5781377ccb04d9aeaba86a54fe }
+  - { name: eduwisp-api, version: 9d6094e49662a8d203992b40f4b2dcb70936f45f }
+  - { name: eduwisp-family, version: 0e25256735082904bc3f69b9d0d2e90521a3e5aa }

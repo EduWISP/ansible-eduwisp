@@ -1,8 +1,15 @@
 # {{ ansible_managed }}
 from django.contrib import admin
+from django.contrib.auth.decorators import login_required
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+{% if eduwisp_portal %}
+# L'amministrazione passa dall'accesso del portale, che chiede anche il codice di verifica
+# (ADR-0025): niente scorciatoia con la sola password.
+admin.site.login = login_required(admin.site.login)
+
+{% endif %}
 urlpatterns = [
 {% if not eduwisp_portal %}
     path("", RedirectView.as_view(url="/admin/", permanent=False)),
