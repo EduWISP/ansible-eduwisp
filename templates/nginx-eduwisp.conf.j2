@@ -99,7 +99,7 @@ upstream eduwisp_app {
     # Tessere della mappa per l'app EduWISP Famiglia: le chiede il server, con cache, così
     # OpenStreetMap non vede i telefoni delle famiglie. Solo i livelli di zoom usati dall'app.
     location ~ "^/tiles/(1[0-8])/([0-9]{1,6})/([0-9]{1,6})\.png$" {
-        limit_req zone=eduwisp_tiles burst={{ eduwisp_ratelimit_tiles_burst }} nodelay;
+        limit_req zone=eduwisp_tiles_limite burst={{ eduwisp_ratelimit_tiles_burst }} nodelay;
         # Senza variabili in proxy_pass: il nome si risolve all'avvio, nessun resolver da configurare.
         rewrite ^/tiles/(.*)$ /$1 break;
         proxy_pass {{ eduwisp_map_tiles_upstream }};
@@ -109,6 +109,13 @@ upstream eduwisp_app {
         proxy_set_header Cookie "";
         proxy_set_header Referer "";
         proxy_hide_header Set-Cookie;
+        # Intestazioni del fornitore: non servono all'app.
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Via;
+        proxy_hide_header X-Cache;
+        proxy_hide_header X-Cache-Hits;
+        proxy_hide_header X-Served-By;
+        proxy_hide_header X-Timer;
         proxy_cache eduwisp_tiles;
         proxy_cache_valid 200 7d;
         proxy_cache_valid any 1m;

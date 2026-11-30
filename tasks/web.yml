@@ -69,7 +69,7 @@
       limit_req_zone $binary_remote_addr zone=eduwisp_enroll:10m rate={{ eduwisp_ratelimit_enroll }};
       limit_req_zone $binary_remote_addr zone=eduwisp_login:10m rate={{ eduwisp_ratelimit_login }};
       limit_req_status 429;
-      limit_req_zone $binary_remote_addr zone=eduwisp_tiles:10m rate={{ eduwisp_ratelimit_tiles }};
+      limit_req_zone $binary_remote_addr zone=eduwisp_tiles_limite:10m rate={{ eduwisp_ratelimit_tiles }};
       proxy_cache_path /var/cache/nginx/eduwisp-tiles levels=1:2 keys_zone=eduwisp_tiles:10m
                        max_size={{ eduwisp_map_tiles_cache_size }} inactive=30d use_temp_path=off;
   notify: Ricarica nginx
