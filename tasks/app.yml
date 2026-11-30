@@ -159,6 +159,15 @@
     mode: "0640"
   when: eduwisp_android_student_app_apk | length > 0
 
+- name: APK dell'app per il telefono del figlio (ADR-0024)
+  ansible.builtin.copy:
+    src: "{{ eduwisp_android_family_app_apk }}"
+    dest: "{{ eduwisp_home }}/dpc/eduwisp-controllo-familiare.apk"
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0644"
+  when: eduwisp_family and eduwisp_android_family_app_apk | length > 0
+
 - name: APK del DPC per la registrazione con il QR code
   when: eduwisp_android_dpc_apk | length > 0
   block:

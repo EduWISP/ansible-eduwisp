@@ -90,6 +90,43 @@ upstream eduwisp_app {
 {{ proxy }}
     }
 {% endif %}
+{% if eduwisp_family %}
+    # Collegamento del telefono del figlio con il codice monouso (ADR-0024): pochi tentativi.
+    location = /api/family/v1/telefono/collega {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+{{ proxy }}
+    }
+    # Tessere della mappa per l'app EduWISP Famiglia: le chiede il server, con cache, così
+    # OpenStreetMap non vede i telefoni delle famiglie. Solo i livelli di zoom usati dall'app.
+    location ~ "^/tiles/(1[0-8])/([0-9]{1,6})/([0-9]{1,6})\.png$" {
+        limit_req zone=eduwisp_tiles burst={{ eduwisp_ratelimit_tiles_burst }} nodelay;
+        # Senza variabili in proxy_pass: il nome si risolve all'avvio, nessun resolver da configurare.
+        rewrite ^/tiles/(.*)$ /$1 break;
+        proxy_pass {{ eduwisp_map_tiles_upstream }};
+        proxy_ssl_server_name on;
+        proxy_set_header Host {{ eduwisp_map_tiles_upstream | regex_replace('^https?://', '') | regex_replace('/.*$', '') }};
+        proxy_set_header User-Agent "{{ eduwisp_map_tiles_user_agent }}";
+        proxy_set_header Cookie "";
+        proxy_set_header Referer "";
+        proxy_hide_header Set-Cookie;
+        proxy_cache eduwisp_tiles;
+        proxy_cache_valid 200 7d;
+        proxy_cache_valid any 1m;
+        proxy_cache_use_stale error timeout updating;
+        proxy_cache_lock on;
+{{ intestazioni }}
+        add_header Cache-Control "public, max-age=86400" always;
+    }
+    location /tiles/ { return 404; }
+{% if eduwisp_android_family_app_apk | length > 0 %}
+    # App per il telefono del figlio, distribuita fuori da Google Play (ADR-0024).
+    location = /app/eduwisp-controllo-familiare.apk {
+        alias {{ eduwisp_home }}/dpc/eduwisp-controllo-familiare.apk;
+        types { }
+        default_type application/vnd.android.package-archive;
+    }
+{% endif %}
+{% endif %}
 {% if eduwisp_portal %}
     # Accesso al portale (ADR-0018): stesso limite; senza TLS solo dalle reti locali.
     location = /accedi/ {

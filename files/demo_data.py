@@ -439,6 +439,79 @@ def utente_demo():
     demo.groups.add(gruppo)
 
 
+def controllo_familiare_demo():
+    """Controllo familiare completo per l'utente «demo» (ADR-0024): figlia e telefono inventati.
+
+    Il telefono non ha una credenziale utilizzabile: nessuno può fingersi il telefono della demo.
+    La posizione è un luogo pubblico; dopo 30 minuti il server segnala che il telefono non
+    comunica, come farebbe con un telefono vero.
+    """
+    try:
+        from eduwisp_devices.secrets import hash_secret, new_secret
+        from eduwisp_family import services as family
+        from eduwisp_family.models import (
+            Child,
+            ExtraTimeRequest,
+            FamilyDevice,
+            LastLocation,
+            UsageDay,
+        )
+    except ImportError:  # modulo non installato in questo rilascio
+        return
+    from django.utils import timezone
+
+    demo = User.objects.get(username="demo")
+    if os.environ.get("EDUWISP_DEMO_RESET") == "1":
+        Child.objects.filter(guardians__user=demo).delete()
+    if Child.objects.filter(guardians__user=demo).exists():
+        return
+    adesso = timezone.now()
+    oggi = timezone.localdate(adesso)
+    figlia = family.create_child(demo, "Giulia (esempio)", date(2013, 3, 21))
+    family.set_rules(
+        figlia,
+        {
+            "limite_giornaliero": 120,
+            "notte_dalle": "22:00",
+            "notte_fino": "07:00",
+            "app_bloccate": ["org.example.giococasuale"],
+        },
+    )
+    telefono = FamilyDevice.objects.create(
+        child=figlia,
+        model="Telefono di esempio",
+        app_version="0.1.0",
+        secret_hash=hash_secret(new_secret()),  # segreto scartato: credenziale inutilizzabile
+        last_seen_at=adesso,
+        protections={
+            "admin": True, "accessibility": True, "location": True,
+            "usage_access": True, "notification": True,
+        },
+    )
+    # Piazza Vittorio Veneto, Matera: luogo pubblico, solo come esempio
+    LastLocation.objects.create(
+        device=telefono, latitude=40.66645, longitude=16.60425, accuracy_m=15, taken_at=adesso
+    )
+    app = [
+        ("org.example.video", "Video (esempio)", 2400),
+        ("org.example.messaggi", "Messaggi (esempio)", 1500),
+        ("org.example.musica", "Musica (esempio)", 900),
+        ("org.example.scuola", "Registro (esempio)", 300),
+    ]
+    for giorni in range(7):
+        for i, (pacchetto, nome, secondi) in enumerate(app):
+            UsageDay.objects.create(
+                device=telefono,
+                day=oggi - timedelta(days=giorni),
+                package=pacchetto,
+                name=nome,
+                seconds=max(60, secondi - giorni * 120 + i * 60),
+            )
+    ExtraTimeRequest.objects.create(
+        child=figlia, device=telefono, minutes=30, note="per finire la ricerca di scienze"
+    )
+
+
 if os.environ.get("EDUWISP_DEMO_RESET") == "1":
     elimina()
 if Organization.objects.filter(slug=SLUG).exists():
@@ -456,3 +529,4 @@ else:
         Device.objects.filter(organization=org).count(), "dispositivi",
     )
 utente_demo()
+controllo_familiare_demo()

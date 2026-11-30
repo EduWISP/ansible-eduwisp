@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "0.10.2"
+eduwisp_platform_release: "0.11.0"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -48,6 +48,17 @@ eduwisp_android_dpc_apk: ""
 # da cui si lancia Ansible. Il DPC la scarica (con la credenziale del tablet, non da /dpc/) e la
 # installa su ogni tablet Android. Vuoto = non distribuita.
 eduwisp_android_student_app_apk: ""
+# APK dell'app per il telefono del figlio (eduwisp-family-android, ADR-0024), pubblicato in
+# /app/eduwisp-controllo-familiare.apk per l'installazione fuori da Google Play. Vuoto = non pubblicato.
+eduwisp_android_family_app_apk: ""
+
+# Mappa dell'app EduWISP Famiglia (controllo familiare): il server fa da proxy con cache alle
+# tessere. OpenStreetMap chiede un User-Agent che identifichi il progetto e un uso moderato
+# (https://operations.osmfoundation.org/policies/tiles/): in produzione, con molte famiglie,
+# meglio un fornitore di tessere o un server proprio.
+eduwisp_map_tiles_upstream: "https://tile.openstreetmap.org"
+eduwisp_map_tiles_user_agent: "EduWISP/1.0 (+https://github.com/EduWISP)"
+eduwisp_map_tiles_cache_size: 2g
 
 # TLS: il certificato è fornito dall'esterno (per esempio ACME via DNS con un altro ruolo).
 # Se i file esistono, nginx serve HTTPS; altrimenti solo HTTP con /admin/ limitato alle reti locali.
@@ -131,5 +142,8 @@ eduwisp_ratelimit_enroll: 60r/m
 eduwisp_ratelimit_enroll_burst: 60
 eduwisp_ratelimit_login: 10r/m
 eduwisp_ratelimit_login_burst: 10
+# Tessere della mappa (controllo familiare, ADR-0024): una schermata ne chiede una ventina.
+eduwisp_ratelimit_tiles: 10r/s
+eduwisp_ratelimit_tiles_burst: 40
 eduwisp_log_retention_days: 90
 eduwisp_suricata_log_days: 30

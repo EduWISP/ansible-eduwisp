@@ -26,6 +26,9 @@ INSTALLED_APPS = [
 {% if eduwisp_portal %}
     "eduwisp_portal",
 {% endif %}
+{% if eduwisp_family %}
+    "eduwisp_family",
+{% endif %}
     "rest_framework",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -135,7 +138,12 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 600
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = {
+{% if eduwisp_family %}
+    # Telefoni dei figli che non comunicano, uso vecchio e codici scaduti (ADR-0024).
+    "family-controlli": {"task": "eduwisp.family_controlli", "schedule": 600.0},
+{% endif %}
+}
 
 # EduWISP
 EDUWISP_SERVER_URL = "https://{{ eduwisp_domains[0] }}"

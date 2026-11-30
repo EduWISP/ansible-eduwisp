@@ -5,3 +5,4 @@
 *.retry
 inventory.yml
 .ansible/
+__pycache__/

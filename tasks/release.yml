@@ -55,3 +55,6 @@
     eduwisp_apps: "{{ 'eduwisp-apps' in eduwisp_moduli_voluti }}"
     # API per le app mobili dal rilascio 0.8.0 (ADR-0022).
     eduwisp_api: "{{ 'eduwisp-api' in eduwisp_moduli_voluti }}"
+    # Controllo familiare completo dal rilascio 0.11.0 (ADR-0024): per la demo sulla stessa
+    # installazione; in produzione un'istanza separata.
+    eduwisp_family: "{{ 'eduwisp-family' in eduwisp_moduli_voluti }}"
