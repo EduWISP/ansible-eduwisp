@@ -489,9 +489,12 @@ def controllo_familiare_demo():
         },
     )
     # Piazza Vittorio Veneto, Matera: luogo pubblico, solo come esempio
-    LastLocation.objects.create(
-        device=telefono, latitude=40.66645, longitude=16.60425, accuracy_m=15, taken_at=adesso
-    )
+    if hasattr(LastLocation, "scrivi"):  # posizione cifrata (ADR-0025)
+        LastLocation.scrivi(telefono, 40.66645, 16.60425, 15, adesso)
+    else:
+        LastLocation.objects.create(
+            device=telefono, latitude=40.66645, longitude=16.60425, accuracy_m=15, taken_at=adesso
+        )
     app = [
         ("org.example.video", "Video (esempio)", 2400),
         ("org.example.messaggi", "Messaggi (esempio)", 1500),

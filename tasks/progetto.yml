@@ -1,6 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 ---
+# La chiave serve alle impostazioni: si crea qui, così vale sia per l'installazione sia per
+# gli aggiornamenti (aggiorna.yml).
+- name: Chiave di cifratura dei campi sensibili (generata una sola volta sul server, ADR-0025)
+  ansible.builtin.shell: |
+    umask 027
+    python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())' > /etc/eduwisp/cipher_key
+  args:
+    creates: /etc/eduwisp/cipher_key
+
+- name: Permessi della chiave di cifratura
+  ansible.builtin.file:
+    path: /etc/eduwisp/cipher_key
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0640"
+
 - name: Certificato TLS presente?
   ansible.builtin.stat:
     path: "{{ eduwisp_tls_certificate }}"

@@ -3,6 +3,9 @@
 from pathlib import Path
 
 SECRET_KEY = Path("/etc/eduwisp/secret_key").read_text().strip()
+# Cifratura dei campi sensibili (ADR-0025): una chiave per riga, la prima cifra, tutte
+# decifrano. Per ruotare: nuova chiave in cima, poi le vecchie. Copia fuori dal server.
+EDUWISP_CIPHER_KEYS = Path("/etc/eduwisp/cipher_key").read_text().split()
 DEBUG = False
 ALLOWED_HOSTS = {{ eduwisp_domains | to_json }}
 CSRF_TRUSTED_ORIGINS = {{ eduwisp_domains | map('regex_replace', '^', 'https://') | list | to_json }}
