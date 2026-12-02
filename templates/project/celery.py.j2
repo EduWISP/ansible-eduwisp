@@ -28,8 +28,6 @@ def demo_telefono_vivo():
     Aggiorna ultimo contatto e posizione (stesso luogo pubblico), crea l'uso del giorno e toglie
     gli avvisi di silenzio, così chi prova la demo vede un telefono che comunica.
     """
-    from datetime import timedelta
-
     from django.utils import timezone
     from eduwisp_family.models import Alert, AlertKind, FamilyDevice, LastLocation, UsageDay
 
@@ -44,10 +42,17 @@ def demo_telefono_vivo():
         LastLocation.objects.filter(device=telefono).update(taken_at=adesso)
         Alert.objects.filter(device=telefono, kind=AlertKind.SILENZIO).delete()
         if not UsageDay.objects.filter(device=telefono, day=oggi).exists():
-            ieri = UsageDay.objects.filter(device=telefono, day=oggi - timedelta(days=1))
+            # L'ultimo giorno con dati, non solo ieri: la demo può essere rimasta ferma più giorni
+            ultimo = (
+                UsageDay.objects.filter(device=telefono, day__lt=oggi)
+                .order_by("-day")
+                .values_list("day", flat=True)
+                .first()
+            )
+            recenti = UsageDay.objects.filter(device=telefono, day=ultimo)
             UsageDay.objects.bulk_create(
                 UsageDay(device=telefono, day=oggi, package=u.package, name=u.name, seconds=u.seconds)
-                for u in ieri
+                for u in recenti
             )
 
 
