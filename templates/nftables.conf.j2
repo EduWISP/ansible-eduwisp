@@ -20,7 +20,16 @@ table inet filter {
     tcp dport {{ eduwisp_ssh_port }} ct state new add @ssh_limitati_v4 { ip saddr limit rate 10/minute } accept
     tcp dport {{ eduwisp_ssh_port }} ct state new add @ssh_limitati_v6 { ip6 saddr limit rate 10/minute } accept
 
+{% if eduwisp_proxy_addresses and eduwisp_proxy_only | bool %}
+{% for rete in eduwisp_admin_networks %}
+    {{ 'ip6' if ':' in rete else 'ip' }} saddr {{ rete }} tcp dport { 80, 443 } accept
+{% endfor %}
+{% else %}
     tcp dport { 80, 443 } accept
+{% endif %}
+{% for indirizzo in eduwisp_proxy_addresses %}
+    {{ 'ip6' if ':' in indirizzo else 'ip' }} saddr {{ indirizzo }} tcp dport {{ eduwisp_proxy_port }} accept
+{% endfor %}
 
     limit rate 5/minute log prefix "nft-scartato: " level info
   }

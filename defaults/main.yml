@@ -79,6 +79,14 @@ eduwisp_ids_enabled: true
 eduwisp_ids_interface: "{{ ansible_default_ipv4.interface }}"
 eduwisp_ids_home_net: "[{{ ansible_default_ipv4.address }}/32]"
 eduwisp_fail2ban_ignoreip: []
+
+# Reverse proxy con TLS passante (ansible-eduwisp-proxy, ADR-0030): indirizzi da cui arriva.
+# Se presenti, nginx ascolta anche su eduwisp_proxy_port con il protocollo PROXY e il firewall
+# apre quella porta solo a loro. Le porte 80 e 443 restano aperte per un passaggio senza fermi.
+eduwisp_proxy_addresses: []
+eduwisp_proxy_port: 8443
+# A passaggio finito: 80 e 443 solo dalle reti di amministrazione (eduwisp_admin_networks).
+eduwisp_proxy_only: false
 eduwisp_aide_enabled: true
 
 # Parametri del kernel e della rete (accept_ra resta attivo: IPv6 arriva dai Router Advertisement).

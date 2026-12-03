@@ -170,6 +170,15 @@ server {
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
+{% if eduwisp_proxy_addresses %}
+    # Dal reverse proxy: l'indirizzo vero arriva con il protocollo PROXY (ADR-0030).
+    listen {{ eduwisp_proxy_port }} ssl proxy_protocol;
+    listen [::]:{{ eduwisp_proxy_port }} ssl proxy_protocol;
+{% for indirizzo in eduwisp_proxy_addresses %}
+    set_real_ip_from {{ indirizzo }};
+{% endfor %}
+    real_ip_header proxy_protocol;
+{% endif %}
     http2 on;
     server_name {{ eduwisp_domains | join(' ') }};
 
