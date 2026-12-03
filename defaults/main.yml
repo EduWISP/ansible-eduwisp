@@ -73,6 +73,8 @@ eduwisp_tls_certificate_key: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/pri
 # Sicurezza.
 eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []
+# true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
+eduwisp_ssh_admin_only: false
 eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/ quando TLS non è attivo
 eduwisp_firewall_enabled: true
 eduwisp_ids_enabled: true

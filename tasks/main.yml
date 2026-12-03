@@ -7,6 +7,12 @@
       - ansible_distribution_major_version == "13"
     fail_msg: EduWISP richiede Debian 13 (ADR-0004).
 
+- name: SSH limitato solo se si sa da dove si entra
+  ansible.builtin.assert:
+    that: not (eduwisp_ssh_admin_only | bool) or eduwisp_admin_networks | length > 0
+    fail_msg: eduwisp_ssh_admin_only richiede eduwisp_admin_networks, altrimenti si resta chiusi fuori.
+    quiet: true
+
 - ansible.builtin.import_tasks: base.yml
   tags: [base]
 - ansible.builtin.import_tasks: hardening.yml

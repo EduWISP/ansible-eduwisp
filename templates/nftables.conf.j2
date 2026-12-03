@@ -17,8 +17,14 @@ table inet filter {
     meta l4proto icmp icmp type { destination-unreachable, time-exceeded, parameter-problem, echo-request } limit rate 10/second accept
 
     # SSH con limite di nuove connessioni per indirizzo
+{% if eduwisp_ssh_admin_only | bool %}
+{% for rete in eduwisp_admin_networks %}
+    {{ 'ip6' if ':' in rete else 'ip' }} saddr {{ rete }} tcp dport {{ eduwisp_ssh_port }} ct state new add @ssh_limitati_{{ 'v6' if ':' in rete else 'v4' }} { {{ 'ip6' if ':' in rete else 'ip' }} saddr limit rate 10/minute } accept
+{% endfor %}
+{% else %}
     tcp dport {{ eduwisp_ssh_port }} ct state new add @ssh_limitati_v4 { ip saddr limit rate 10/minute } accept
     tcp dport {{ eduwisp_ssh_port }} ct state new add @ssh_limitati_v6 { ip6 saddr limit rate 10/minute } accept
+{% endif %}
 
 {% if eduwisp_proxy_addresses and eduwisp_proxy_only | bool %}
 {% for rete in eduwisp_admin_networks %}
