@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 0.13.0 della piattaforma EduWISP: controllo familiare con app, luoghi e posizione in
+# tempo reale (ADR-0026 e 0027), registrazione dal tablet, account bloccati e fotocamera in
+# partenza (ADR-0028), vicepreside. Il blocco delle chiamate (ADR-0029) non è compreso.
+# Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: 00a097bade20b482a755b7cd1fcff81ef65a054f }
+  - { name: eduwisp-users, version: f2b0b29696a4ff19fd3b3d6889a33d7a8ec96d0e }
+  - { name: eduwisp-audit, version: 07493ed7859a776857598f9992f1042fe762c47a }
+  - { name: eduwisp-school, version: 040ea3381fef0e8d24616f262121d5c47d19a163 }
+  - { name: eduwisp-devices, version: 0adf3ce25c9fb8f644d3ace1e2b27a401302cde4 }
+  - { name: eduwisp-apps, version: 8c1e48219b7c9bd54c5a6e679870051505f08b27 }
+  - { name: eduwisp-portal, version: b791a5c1329217e62f8483c2965690ab77eb1656 }
+  - { name: eduwisp-api, version: 764133bca43fc0644320e17c5f7f018120812105 }
+  - { name: eduwisp-family, version: a213301775da1e297e348de8c08665ff8aa74bbf }
