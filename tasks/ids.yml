@@ -84,6 +84,18 @@
     state: started
     daemon_reload: true
 
+- name: Suricata ferma per troppi tentativi? (prima installazione, interfaccia predefinita inesistente)
+  ansible.builtin.command: systemctl is-failed suricata
+  register: eduwisp_suricata_failed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Azzera i tentativi di Suricata
+  ansible.builtin.command: systemctl reset-failed suricata
+  changed_when: true
+  when: eduwisp_suricata_failed.stdout | trim == 'failed'
+
 - name: Suricata attivo
   ansible.builtin.systemd_service:
     name: suricata
