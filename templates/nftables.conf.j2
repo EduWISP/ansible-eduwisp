@@ -37,6 +37,13 @@ table inet filter {
     {{ 'ip6' if ':' in indirizzo else 'ip' }} saddr {{ indirizzo }} tcp dport {{ eduwisp_proxy_port }} accept
 {% endfor %}
 
+{% if eduwisp_admin_only_ports %}
+    # Solo dalle reti di amministrazione (ADR-0033)
+{% for rete in eduwisp_admin_networks %}
+    {{ 'ip6' if ':' in rete else 'ip' }} saddr {{ rete }} tcp dport { {{ eduwisp_admin_only_ports | join(', ') }} } accept
+{% endfor %}
+{% endif %}
+
     limit rate 5/minute log prefix "nft-scartato: " level info
   }
 

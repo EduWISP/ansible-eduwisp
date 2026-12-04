@@ -76,6 +76,8 @@ eduwisp_ssh_allow_users: []
 # true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
 eduwisp_ssh_admin_only: false
 eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/ quando TLS non è attivo
+# Porte TCP aperte solo alle reti di amministrazione (per esempio il pannello di gestione, ADR-0033).
+eduwisp_admin_only_ports: []
 eduwisp_firewall_enabled: true
 eduwisp_ids_enabled: true
 eduwisp_ids_interface: "{{ ansible_default_ipv4.interface }}"
