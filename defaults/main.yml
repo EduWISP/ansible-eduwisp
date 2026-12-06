@@ -56,6 +56,10 @@ eduwisp_android_family_app_apk: ""
 # true solo sull'istanza dedicata alle famiglie; senza, il ruolo lo accetta solo in un ambiente
 # di prova (eduwisp_environment_notice), come la demo.
 eduwisp_family_instance_separate: false
+# Indice degli indirizzi per mostrare via e numero civico della posizione (eduwisp-family,
+# strumenti/costruisci_indirizzi.py): percorso del file SQLite sulla macchina da cui si lancia
+# Ansible. Le coordinate non escono dal server: niente servizi esterni. Vuoto = niente indirizzo.
+eduwisp_family_indirizzi_file: ""
 
 # Mappa dell'app EduWISP Famiglia (controllo familiare): il server fa da proxy con cache alle
 # tessere. OpenStreetMap chiede un User-Agent che identifichi il progetto e un uso moderato

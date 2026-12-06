@@ -157,3 +157,7 @@ EDUWISP_SERVER_URL = "https://{{ eduwisp_domains[0] }}"
 EDUWISP_ENVIRONMENT_NOTICE = {{ eduwisp_environment_notice | to_json }}
 EDUWISP_POLL_INTERVAL_SECONDS = {{ eduwisp_poll_interval_seconds }}
 EDUWISP_ANDROID_DPC = {{ eduwisp_android_dpc | to_json }}
+{% if eduwisp_family %}
+# Indice locale degli indirizzi (OpenStreetMap, ODbL): vuoto = posizione senza indirizzo.
+EDUWISP_FAMILY_INDIRIZZI = {{ ((eduwisp_home ~ '/indirizzi/indirizzi.sqlite') if eduwisp_family_indirizzi_file | length > 0 else '') | to_json }}
+{% endif %}
