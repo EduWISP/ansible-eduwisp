@@ -22,9 +22,16 @@
     path: "{{ eduwisp_tls_certificate }}"
   register: eduwisp_cert_app
 
+- name: Indice degli indirizzi già sul server
+  ansible.builtin.stat:
+    path: "{{ eduwisp_home }}/indirizzi/indirizzi.sqlite"
+  register: eduwisp_indirizzi_presente
+
 - name: Progetto Django
   vars:
     eduwisp_tls: "{{ eduwisp_cert_app.stat.exists }}"
+    # Indice da copiare adesso o già copiato prima: un aggiornamento senza il file non lo toglie.
+    eduwisp_indirizzi: "{{ eduwisp_family_indirizzi_file | length > 0 or eduwisp_indirizzi_presente.stat.exists }}"
   ansible.builtin.template:
     src: "project/{{ item.src }}"
     dest: "{{ eduwisp_home }}/project/{{ item.dest }}"
