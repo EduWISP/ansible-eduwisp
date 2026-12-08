@@ -26,6 +26,9 @@
 - name: Riavvia auditd
   ansible.builtin.command: augenrules --load
   changed_when: true
+  # Nei container (LXC) il sottosistema audit del kernel non è disponibile:
+  # il caricamento delle regole fallisce ma non deve fermare il deploy.
+  failed_when: false
 
 - name: Riavvia eduwisp
   ansible.builtin.systemd_service:

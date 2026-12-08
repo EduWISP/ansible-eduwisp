@@ -83,3 +83,27 @@
     name: nginx
     enabled: true
     state: started
+
+- name: Cartella per le opzioni di nginx
+  ansible.builtin.file:
+    path: /etc/systemd/system/nginx.service.d
+    state: directory
+    mode: "0755"
+
+- name: nginx riprova da solo se all'avvio manca la rete o il DNS
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nginx.service.d/20-eduwisp-riprova.conf
+    mode: "0644"
+    content: |
+      # Gestito da Ansible (ansible-eduwisp)
+      [Unit]
+      StartLimitIntervalSec=0
+      [Service]
+      Restart=on-failure
+      RestartSec=10
+  register: eduwisp_nginx_riprova
+
+- name: Ricarica systemd dopo le opzioni di nginx
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: eduwisp_nginx_riprova.changed

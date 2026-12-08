@@ -168,6 +168,26 @@
     mode: "0644"
   when: eduwisp_family and eduwisp_android_family_app_apk | length > 0
 
+- name: Indice degli indirizzi per la posizione (solo sul server, nessun servizio esterno)
+  when: eduwisp_family and eduwisp_family_indirizzi_file | length > 0
+  block:
+    - name: Cartella dell'indice
+      ansible.builtin.file:
+        path: "{{ eduwisp_home }}/indirizzi"
+        state: directory
+        owner: root
+        group: "{{ eduwisp_user }}"
+        mode: "0750"
+
+    - name: Copia l'indice (aperto in sola lettura dal server)
+      ansible.builtin.copy:
+        src: "{{ eduwisp_family_indirizzi_file }}"
+        dest: "{{ eduwisp_home }}/indirizzi/indirizzi.sqlite"
+        owner: root
+        group: "{{ eduwisp_user }}"
+        mode: "0640"
+      notify: Riavvia eduwisp
+
 - name: APK del DPC per la registrazione con il QR code
   when: eduwisp_android_dpc_apk | length > 0
   block:

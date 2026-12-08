@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "0.12.0"
+eduwisp_platform_release: "0.13.0"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -56,6 +56,10 @@ eduwisp_android_family_app_apk: ""
 # true solo sull'istanza dedicata alle famiglie; senza, il ruolo lo accetta solo in un ambiente
 # di prova (eduwisp_environment_notice), come la demo.
 eduwisp_family_instance_separate: false
+# Indice degli indirizzi per mostrare via e numero civico della posizione (eduwisp-family,
+# strumenti/costruisci_indirizzi.py): percorso del file SQLite sulla macchina da cui si lancia
+# Ansible. Le coordinate non escono dal server: niente servizi esterni. Vuoto = niente indirizzo.
+eduwisp_family_indirizzi_file: ""
 
 # Mappa dell'app EduWISP Famiglia (controllo familiare): il server fa da proxy con cache alle
 # tessere. OpenStreetMap chiede un User-Agent che identifichi il progetto e un uso moderato
@@ -73,12 +77,24 @@ eduwisp_tls_certificate_key: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/pri
 # Sicurezza.
 eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []
+# true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
+eduwisp_ssh_admin_only: false
 eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/ quando TLS non è attivo
+# Porte TCP aperte solo alle reti di amministrazione (per esempio il pannello di gestione, ADR-0033).
+eduwisp_admin_only_ports: []
 eduwisp_firewall_enabled: true
 eduwisp_ids_enabled: true
 eduwisp_ids_interface: "{{ ansible_default_ipv4.interface }}"
 eduwisp_ids_home_net: "[{{ ansible_default_ipv4.address }}/32]"
 eduwisp_fail2ban_ignoreip: []
+
+# Reverse proxy con TLS passante (ansible-eduwisp-proxy, ADR-0030): indirizzi da cui arriva.
+# Se presenti, nginx ascolta anche su eduwisp_proxy_port con il protocollo PROXY e il firewall
+# apre quella porta solo a loro. Le porte 80 e 443 restano aperte per un passaggio senza fermi.
+eduwisp_proxy_addresses: []
+eduwisp_proxy_port: 8443
+# A passaggio finito: 80 e 443 solo dalle reti di amministrazione (eduwisp_admin_networks).
+eduwisp_proxy_only: false
 eduwisp_aide_enabled: true
 
 # Parametri del kernel e della rete (accept_ra resta attivo: IPv6 arriva dai Router Advertisement).
