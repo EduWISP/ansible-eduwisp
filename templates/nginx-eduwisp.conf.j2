@@ -28,9 +28,11 @@ upstream eduwisp_app {
 {% endset %}
 
 {% set reti_admin %}
-{# Senza TLS /admin/ è sempre ristretto alle reti locali; con TLS solo se le reti
-   sono impostate, così di default non si rischia di restare chiusi fuori (ADR sicurezza). #}
-{% if eduwisp_admin_networks or not eduwisp_tls %}
+{# Senza TLS /admin/ è sempre ristretto alle reti locali. Con TLS resta aperto (dietro
+   login + 2FA) a meno che non si scelga esplicitamente eduwisp_admin_web_restricted:
+   la restrizione NON si lega a eduwisp_admin_networks, che è già impostata per SSH e
+   firewall e non deve far scattare da sola il blocco del pannello web. #}
+{% if not eduwisp_tls or (eduwisp_admin_web_restricted | default(false)) %}
 {% for rete in eduwisp_admin_networks %}
         allow {{ rete }};
 {% endfor %}

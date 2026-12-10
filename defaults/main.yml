@@ -79,7 +79,10 @@ eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []
 # true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
 eduwisp_ssh_admin_only: false
-eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/; vuoto con TLS = aperto (dietro login+2FA)
+eduwisp_admin_networks: []          # reti ammesse per SSH/firewall e, se si attiva la riga sotto, per /admin/
+# Con TLS /admin/ è aperto (dietro login + 2FA). Mettendo true lo si limita a eduwisp_admin_networks.
+# Variabile dedicata apposta, così la lista admin_networks (usata anche da SSH) non blocca da sola il web.
+eduwisp_admin_web_restricted: false
 # HSTS: includeSubDomains è sempre attivo. preload impegna i browser a forzare HTTPS su tutto il
 # dominio ed è difficile da annullare: attivalo solo quando sei pronto a registrarlo (hstspreload.org).
 eduwisp_hsts_preload: false
