@@ -1,18 +1,56 @@
-# Esempio di inventario. Copialo fuori dal repository e adattalo.
+# Esempio di inventario con i tre scenari tipici di EduWISP.
+# Copialo FUORI dal repository e adattalo. Non pubblicare mai il tuo inventario reale.
 all:
-  hosts:
-    eduwisp.scuola.example:
-      ansible_host: 192.0.2.10
-      ansible_user: root
-  vars:
-    eduwisp_domains: [eduwisp.scuola.example]
-    eduwisp_environment_notice: ""            # in produzione nessun avviso
-    eduwisp_ssh_port: 22
-    eduwisp_ssh_allow_users: [root]
-    eduwisp_admin_networks: [192.168.0.0/16]
-    eduwisp_ids_interface: eth0
-    eduwisp_ids_home_net: "[192.0.2.10/32]"
-    eduwisp_tls_certificate: /etc/letsencrypt/live/eduwisp.scuola.example/fullchain.pem
-    eduwisp_tls_certificate_key: /etc/letsencrypt/live/eduwisp.scuola.example/privkey.pem
-    # Backup sul server dedicato (ansible-eduwisp-backup, ADR-0017)
-    eduwisp_backup_repo: "ssh://borg@backup.scuola.example:22/srv/borg/repos/eduwisp.scuola.example"
+  children:
+    eduwisp:
+      hosts:
+        # 1) Scuola: piattaforma completa, TLS diretto.
+        scuola.example.org:
+          ansible_host: 192.0.2.10
+          ansible_user: root
+          eduwisp_domains: [scuola.example.org]
+          eduwisp_platform_release: "0.13.0"
+
+        # 2) Famiglia: istanza SEPARATA (ADR-0024, ADR-0031), dietro reverse proxy.
+        #    La scuola non vede i dati del controllo familiare.
+        famiglia.example.org:
+          ansible_host: 192.0.2.11
+          ansible_user: root
+          eduwisp_domains: [famiglia.example.org]
+          eduwisp_platform_release: "0.13.0"
+          eduwisp_family_instance_separate: true
+          eduwisp_demo_data: false
+          # Raggiungibile solo dal reverse proxy (ansible-eduwisp-proxy, ADR-0030):
+          eduwisp_proxy_addresses: [192.0.2.20]
+          eduwisp_proxy_only: true
+
+        # 3) Demo pubblica: SOLO dati di esempio, con avviso in pagina.
+        demo.example.org:
+          ansible_host: 192.0.2.12
+          ansible_user: root
+          eduwisp_domains: [demo.example.org]
+          eduwisp_platform_release: "0.13.0"
+          eduwisp_demo_data: true
+          eduwisp_environment_notice: "Ambiente di prova: non inserire dati reali (ADR-0015)"
+      vars:
+        eduwisp_ssh_port: 22
+        eduwisp_ssh_allow_users: [root]
+        # Reti da cui si amministra (SSH e firewall; e /admin/ se attivi l'opzione sotto).
+        eduwisp_admin_networks: [192.168.0.0/16]
+        eduwisp_ids_interface: eth0
+        eduwisp_tls_certificate: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/fullchain.pem"
+        eduwisp_tls_certificate_key: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/privkey.pem"
+        # Backup sul server dedicato (ansible-eduwisp-backup, ADR-0017):
+        eduwisp_backup_repo: "ssh://borg@backup.example.org:22/srv/borg/repos/{{ inventory_hostname }}"
+
+        # --- Opzioni di sicurezza (facoltative; qui mostrate commentate) ---
+        # WAF comportamentale CrowdSec (difesa in profondità), spento di default:
+        # eduwisp_crowdsec_enabled: true
+        # Limita /admin/ a eduwisp_admin_networks anche con TLS
+        # (default: /admin/ aperto da internet dietro login + verifica in due passaggi):
+        # eduwisp_admin_web_restricted: true
+        # HSTS preload: impegno difficile da annullare, attivalo solo quando sei pronto
+        # a registrarti su hstspreload.org (includeSubDomains è già sempre attivo):
+        # eduwisp_hsts_preload: true
+        # Porte TCP aperte solo alle reti di amministrazione (es. pannello di gestione, ADR-0033):
+        # eduwisp_admin_only_ports: [9443]

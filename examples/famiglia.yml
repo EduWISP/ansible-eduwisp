@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Esempio: istanza famiglia separata (ADR-0024, ADR-0031).
+# Applica il ruolo a un solo host. Se i dati stanno su un disco cifrato, sbloccalo prima.
+#   ansible-playbook -i inventory.yml famiglia.yml -l famiglia.example.org
+---
+- name: Istanza famiglia EduWISP
+  hosts: famiglia.example.org
+  # I servizi vengono ricaricati anche se un passo fallisce, con la configurazione già scritta.
+  force_handlers: true
+  roles:
+    - role: ansible-eduwisp
