@@ -56,6 +56,12 @@ eduwisp_android_family_app_apk: ""
 # true solo sull'istanza dedicata alle famiglie; senza, il ruolo lo accetta solo in un ambiente
 # di prova (eduwisp_environment_notice), come la demo.
 eduwisp_family_instance_separate: false
+# Moduli installati su un'istanza famiglia separata: solo il controllo familiare e la sua base,
+# niente scuola/api/apps/portal/devices. Dal rilascio si tengono solo questi (ADR-0031).
+eduwisp_family_moduli:
+  - eduwisp-utils
+  - eduwisp-users
+  - eduwisp-family
 # Indice degli indirizzi per mostrare via e numero civico della posizione (eduwisp-family,
 # strumenti/costruisci_indirizzi.py): percorso del file SQLite sulla macchina da cui si lancia
 # Ansible. Le coordinate non escono dal server: niente servizi esterni. Vuoto = niente indirizzo.

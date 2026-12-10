@@ -15,7 +15,9 @@ urlpatterns = [
     path("", RedirectView.as_view(url="/admin/", permanent=False)),
 {% endif %}
     path("admin/", admin.site.urls),
+{% if eduwisp_devices | default(true) %}
     path("", include("eduwisp_devices.urls")),
+{% endif %}
 {% if eduwisp_health %}
     path("", include("eduwisp_utils.urls")),
 {% endif %}
@@ -27,6 +29,10 @@ urlpatterns = [
 {% endif %}
 {% if eduwisp_family %}
     path("", include("eduwisp_family.urls")),
+{% if not eduwisp_api %}
+    # Istanza solo-famiglia: senza eduwisp_api, l'accesso dell'app lo serve famiglia (ADR-0031).
+    path("", include("eduwisp_family.urls_accesso")),
+{% endif %}
 {% endif %}
 {% if eduwisp_portal %}
     path("", include("eduwisp_portal.urls")),
