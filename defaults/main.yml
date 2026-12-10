@@ -79,7 +79,10 @@ eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []
 # true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
 eduwisp_ssh_admin_only: false
-eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/ quando TLS non è attivo
+eduwisp_admin_networks: []          # reti da cui è raggiungibile /admin/; vuoto con TLS = aperto (dietro login+2FA)
+# HSTS: includeSubDomains è sempre attivo. preload impegna i browser a forzare HTTPS su tutto il
+# dominio ed è difficile da annullare: attivalo solo quando sei pronto a registrarlo (hstspreload.org).
+eduwisp_hsts_preload: false
 # Porte TCP aperte solo alle reti di amministrazione (per esempio il pannello di gestione, ADR-0033).
 eduwisp_admin_only_ports: []
 eduwisp_firewall_enabled: true
@@ -87,6 +90,9 @@ eduwisp_ids_enabled: true
 eduwisp_ids_interface: "{{ ansible_default_ipv4.interface }}"
 eduwisp_ids_home_net: "[{{ ansible_default_ipv4.address }}/32]"
 eduwisp_fail2ban_ignoreip: []
+# WAF comportamentale CrowdSec (difesa in profondità), spento di default. Attivandolo
+# installa l'agente e il bouncer nftables, che blocca gli IP ostili visti nei log di nginx.
+eduwisp_crowdsec_enabled: false
 
 # Reverse proxy con TLS passante (ansible-eduwisp-proxy, ADR-0030): indirizzi da cui arriva.
 # Se presenti, nginx ascolta anche su eduwisp_proxy_port con il protocollo PROXY e il firewall

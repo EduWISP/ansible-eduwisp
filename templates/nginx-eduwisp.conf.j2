@@ -8,6 +8,7 @@ upstream eduwisp_app {
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "same-origin" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Permitted-Cross-Domain-Policies "none" always;
     # Difesa contro gli script non previsti (XSS). Le pagine usano solo risorse dello stesso
     # dominio; 'unsafe-inline' resta sui soli stili, che l'admin di Django usa in linea.
     add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" always;
@@ -18,11 +19,18 @@ upstream eduwisp_app {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_redirect off;
+        # Django manda già queste intestazioni: le togliamo dalla risposta per non
+        # averle doppie, perché nginx le aggiunge una sola volta per tutto il sito.
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Referrer-Policy;
         proxy_pass http://eduwisp_app;
 {% endset %}
 
 {% set reti_admin %}
-{% if not eduwisp_tls %}
+{# Senza TLS /admin/ è sempre ristretto alle reti locali; con TLS solo se le reti
+   sono impostate, così di default non si rischia di restare chiusi fuori (ADR sicurezza). #}
+{% if eduwisp_admin_networks or not eduwisp_tls %}
 {% for rete in eduwisp_admin_networks %}
         allow {{ rete }};
 {% endfor %}
@@ -156,6 +164,12 @@ upstream eduwisp_app {
 {{ proxy }}
     }
 {% endif %}
+    # Amministrazione di Django: ristretta alle reti ammesse (vedi reti_admin).
+    # Le location più specifiche qui sopra (/admin/login/, /admin/eduwisp_apps/) vincono comunque.
+    location /admin/ {
+{{ reti_admin }}
+{{ proxy }}
+    }
     location / {
 {{ proxy }}
     }
@@ -192,7 +206,7 @@ server {
     ssl_session_cache shared:SSL:10m;
     ssl_session_tickets off;
 
-    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains{{ '; preload' if eduwisp_hsts_preload | default(false) else '' }}" always;
 {{ intestazioni }}
 {{ applicazione }}
 }
@@ -202,11 +216,6 @@ server {
     listen [::]:80 default_server;
     server_name {{ eduwisp_domains | join(' ') }};
 {{ intestazioni }}
-    # Senza TLS l'amministrazione è raggiungibile solo dalle reti locali.
-    location /admin/ {
-{{ reti_admin }}
-{{ proxy }}
-    }
 {{ applicazione }}
 }
 {% endif %}

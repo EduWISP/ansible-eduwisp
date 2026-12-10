@@ -5,7 +5,11 @@
     dest: /etc/nftables.conf
     mode: "0600"
     validate: nft -c -f %s
-  notify: Ricarica nftables
+  notify:
+    - Ricarica nftables
+    # Il flush ruleset cancella le tabelle del bouncer CrowdSec: lo si riavvia perché le
+    # ricrei. L'handler è un no-op quando CrowdSec non è attivo su questo server.
+    - Riavvia crowdsec-firewall-bouncer
 
 - name: nftables attivo all'avvio
   ansible.builtin.systemd_service:
