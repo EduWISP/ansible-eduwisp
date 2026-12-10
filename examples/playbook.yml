@@ -1,3 +1,8 @@
-- hosts: all
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Esempio generico: applica il ruolo a tutti gli host dell'inventario.
+# Per un singolo scenario usa -l (per esempio: famiglia.yml -l famiglia.example.org).
+---
+- name: EduWISP
+  hosts: all
   roles:
     - role: ansible-eduwisp
