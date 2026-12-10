@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 1.0.0-beta.1 della piattaforma EduWISP: prima beta. Comprende la separazione
+# «progetti distinti» (ADR-0031): accesso delle app e contesto ruoli nel modulo base, così
+# un'istanza famiglia gira senza scuola/api/apps/portal/devices (eduwisp_family_instance_separate)
+# e l'amministrazione mostra solo la famiglia. Ogni modulo è fissato a un commit preciso
+# (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: 00a097bade20b482a755b7cd1fcff81ef65a054f }
+  - { name: eduwisp-users, version: 939a9cb1874c15b7d14a268dc6a44425df8dfc93 }
+  - { name: eduwisp-audit, version: 07493ed7859a776857598f9992f1042fe762c47a }
+  - { name: eduwisp-school, version: 040ea3381fef0e8d24616f262121d5c47d19a163 }
+  - { name: eduwisp-devices, version: 967d34ee65f53cd497e557ff15e18fa8f6779583 }
+  - { name: eduwisp-apps, version: 8c1e48219b7c9bd54c5a6e679870051505f08b27 }
+  - { name: eduwisp-portal, version: a988f9ee6ca85b3a6d1e8a7f7928067571e9b221 }
+  - { name: eduwisp-api, version: 971033e760b546fc1e49a56694eb8fd13fad5c6d }
+  - { name: eduwisp-family, version: 3139266080cc5a1e3baacb9ee1c7f1ed8ca85348 }

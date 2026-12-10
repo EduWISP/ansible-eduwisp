@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio `1.0.0-beta.1`: prima beta della piattaforma, con la separazione «progetti distinti» (ADR-0031). Con `eduwisp_family_instance_separate` si installano solo i moduli del controllo familiare (`eduwisp_family_moduli`: utils, users, family) e famiglia serve da sé l'accesso dell'app; `/amministrazione/` mostra solo la famiglia. Default `eduwisp_platform_release` portato a `1.0.0-beta.1`. / *Release 1.0.0-beta.1: first beta, with the family/school separation (ADR-0031); separate family instances install only the family modules and serve their own app login.*
 - `eduwisp_family_indirizzi_file`: indice locale degli indirizzi (OpenStreetMap) copiato sul server famiglia, per mostrare via e numero civico della posizione senza mandare le coordinate fuori. / *Local OpenStreetMap address index for the family server.*
 - Creazione del repository (fase di progettazione). / *Repository created (design phase).*
 - Licenza AGPL-3.0-or-later con termini aggiuntivi (sezione 7), publiccode.yml e controllo DCO. / *AGPL-3.0-or-later licence with additional terms, publiccode.yml and DCO check.*
