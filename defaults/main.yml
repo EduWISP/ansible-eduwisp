@@ -90,6 +90,9 @@ eduwisp_ids_enabled: true
 eduwisp_ids_interface: "{{ ansible_default_ipv4.interface }}"
 eduwisp_ids_home_net: "[{{ ansible_default_ipv4.address }}/32]"
 eduwisp_fail2ban_ignoreip: []
+# WAF comportamentale CrowdSec (difesa in profondità), spento di default. Attivandolo
+# installa l'agente e il bouncer nftables, che blocca gli IP ostili visti nei log di nginx.
+eduwisp_crowdsec_enabled: false
 
 # Reverse proxy con TLS passante (ansible-eduwisp-proxy, ADR-0030): indirizzi da cui arriva.
 # Se presenti, nginx ascolta anche su eduwisp_proxy_port con il protocollo PROXY e il firewall

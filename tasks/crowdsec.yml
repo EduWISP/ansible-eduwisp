@@ -1,0 +1,67 @@
+---
+# Difesa in profondità: CrowdSec (rilevamento comportamentale, una specie di WAF).
+# Legge i log di nginx, riconosce gli attacchi automatici (scansioni, forza bruta, abusi
+# HTTP) e fa bloccare gli IP ostili dal bouncer a livello nftables. Si affianca a
+# fail2ban, al limite sui tentativi di accesso e al firewall; non li sostituisce.
+# Opzionale e spento di default: si attiva per singolo server con eduwisp_crowdsec_enabled.
+
+- name: Chiave del repository CrowdSec
+  ansible.builtin.get_url:
+    url: https://packagecloud.io/crowdsec/crowdsec/gpgkey
+    dest: /usr/share/keyrings/crowdsec.asc
+    mode: "0644"
+
+- name: Repository CrowdSec
+  ansible.builtin.deb822_repository:
+    name: crowdsec
+    types: [deb]
+    uris: "https://packagecloud.io/crowdsec/crowdsec/{{ ansible_distribution | lower }}"
+    suites: "{{ ansible_distribution_release }}"
+    components: [main]
+    signed_by: /usr/share/keyrings/crowdsec.asc
+  register: eduwisp_crowdsec_repo
+
+- name: Aggiorna l'indice apt dopo aver aggiunto il repository
+  ansible.builtin.apt:
+    update_cache: true
+  when: eduwisp_crowdsec_repo is changed
+
+- name: Pacchetti CrowdSec (agente + bouncer nftables)
+  ansible.builtin.apt:
+    name:
+      - crowdsec
+      - crowdsec-firewall-bouncer-nftables
+    state: present
+
+- name: Raccolta dei log di nginx per CrowdSec
+  ansible.builtin.copy:
+    dest: /etc/crowdsec/acquis.d/nginx.yaml
+    mode: "0644"
+    content: |
+      # {{ ansible_managed }}
+      filenames:
+        - /var/log/nginx/access.log
+        - /var/log/nginx/error.log
+      labels:
+        type: nginx
+  notify: Riavvia crowdsec
+
+- name: Collezione CrowdSec per nginx
+  ansible.builtin.command: cscli collections install crowdsecurity/nginx
+  register: eduwisp_crowdsec_coll
+  changed_when: >-
+    'already installed' not in eduwisp_crowdsec_coll.stdout
+    and 'Nothing to install' not in eduwisp_crowdsec_coll.stdout
+  notify: Riavvia crowdsec
+
+- name: CrowdSec attivo all'avvio
+  ansible.builtin.systemd_service:
+    name: crowdsec
+    enabled: true
+    state: started
+
+- name: Bouncer nftables attivo all'avvio
+  ansible.builtin.systemd_service:
+    name: crowdsec-firewall-bouncer
+    enabled: true
+    state: started
