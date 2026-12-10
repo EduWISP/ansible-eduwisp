@@ -10,6 +10,14 @@
   ansible.builtin.set_fact:
     eduwisp_moduli_richiesti: "{{ eduwisp_modules if eduwisp_modules | length > 0 else eduwisp_platform_modules }}"
 
+- name: Istanza separata della famiglia, solo i moduli del controllo familiare (ADR-0031)
+  # Senza scuola, api, apps, portal, devices: così l'amministrazione non mostra la scuola e
+  # un'installazione di famiglia non si tira dietro i dati scolastici.
+  when: eduwisp_family_instance_separate | bool
+  ansible.builtin.set_fact:
+    eduwisp_moduli_richiesti: >-
+      {{ eduwisp_moduli_richiesti | selectattr('name', 'in', eduwisp_family_moduli) | list }}
+
 - name: Commit corrispondenti a rami e tag
   ansible.builtin.command: "git ls-remote --exit-code https://github.com/EduWISP/{{ item.name }} {{ item.version }}"
   loop: "{{ eduwisp_moduli_richiesti | rejectattr('version', 'match', '^[0-9a-f]{40}$') | list }}"
@@ -49,6 +57,9 @@
     eduwisp_prima_installazione: "{{ installati | length == 0 }}"
     # Endpoint /health/ disponibile dal rilascio 0.2.0 (eduwisp-utils).
     eduwisp_health: "{{ 'eduwisp-utils' in eduwisp_moduli_voluti }}"
+    # Scuola e dispositivi: su un'istanza famiglia separata non ci sono (ADR-0031).
+    eduwisp_school: "{{ 'eduwisp-school' in eduwisp_moduli_voluti }}"
+    eduwisp_devices: "{{ 'eduwisp-devices' in eduwisp_moduli_voluti }}"
     # Interfaccia per ruoli e registro delle operazioni dal rilascio 0.3.0 (ADR-0018).
     eduwisp_portal: "{{ 'eduwisp-portal' in eduwisp_moduli_voluti }}"
     # App consentite dal rilascio 0.5.0 (ADR-0019).

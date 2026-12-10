@@ -15,8 +15,12 @@ INSTALLED_APPS = [
     "eduwisp_utils",
 {% endif %}
     "eduwisp_users",
+{% if eduwisp_school | default(true) %}
     "eduwisp_school",
+{% endif %}
+{% if eduwisp_devices | default(true) %}
     "eduwisp_devices",
+{% endif %}
 {% if eduwisp_portal %}
     "eduwisp_audit",
 {% endif %}
