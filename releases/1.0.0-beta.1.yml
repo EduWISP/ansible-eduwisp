@@ -10,11 +10,11 @@ eduwisp_platform_django: "Django>=5.2,<5.3"
 eduwisp_platform_modules:
   - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
   - { name: eduwisp-protocol, version: 00a097bade20b482a755b7cd1fcff81ef65a054f }
-  - { name: eduwisp-users, version: 939a9cb1874c15b7d14a268dc6a44425df8dfc93 }
-  - { name: eduwisp-audit, version: 07493ed7859a776857598f9992f1042fe762c47a }
-  - { name: eduwisp-school, version: 040ea3381fef0e8d24616f262121d5c47d19a163 }
-  - { name: eduwisp-devices, version: 967d34ee65f53cd497e557ff15e18fa8f6779583 }
-  - { name: eduwisp-apps, version: 8c1e48219b7c9bd54c5a6e679870051505f08b27 }
-  - { name: eduwisp-portal, version: a988f9ee6ca85b3a6d1e8a7f7928067571e9b221 }
+  - { name: eduwisp-users, version: 81690cd8a8352c4f38cb55d45bb78ca452815e79 }
+  - { name: eduwisp-audit, version: f7ab3990bf8f831bca4120a5519289ed11333e65 }
+  - { name: eduwisp-school, version: cb7df9df73adb053d325dccd1f5592b530cfa978 }
+  - { name: eduwisp-devices, version: f8de657abec5083e0ae977bf7b92b348e9b99b44 }
+  - { name: eduwisp-apps, version: c5c04d91a37675c2119473e7785b615ce5e81375 }
+  - { name: eduwisp-portal, version: 30343b88a58087af721cce68f6155c3977ca572b }
   - { name: eduwisp-api, version: 971033e760b546fc1e49a56694eb8fd13fad5c6d }
-  - { name: eduwisp-family, version: 3139266080cc5a1e3baacb9ee1c7f1ed8ca85348 }
+  - { name: eduwisp-family, version: 184748b44c7535b858d6338b4018677b7fc44335 }
