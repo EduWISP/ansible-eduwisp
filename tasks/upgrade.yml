@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 ---
-# Aggiornamento a un rilascio della piattaforma (ADR-0016), da aggiorna.yml.
+# Aggiornamento a un rilascio della piattaforma (ADR-0016), da upgrade.yml.
 # Punto di ripristino → manutenzione → installazione → migrazioni → verifica.
 # Se un passo fallisce, ripristina ambiente Python, progetto e database e riattiva il servizio.
 

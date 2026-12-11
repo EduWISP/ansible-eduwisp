@@ -24,5 +24,5 @@ jobs:
       - name: Controllo della sintassi
         run: |
           ANSIBLE_ROLES_PATH=$PWD ansible-playbook -i ansible-eduwisp/examples/inventory.example.yml ansible-eduwisp/examples/playbook.yml --syntax-check
-          ANSIBLE_ROLES_PATH=$PWD ansible-playbook -i ansible-eduwisp/examples/inventory.example.yml ansible-eduwisp/examples/aggiorna.yml --syntax-check
+          ANSIBLE_ROLES_PATH=$PWD ansible-playbook -i ansible-eduwisp/examples/inventory.example.yml ansible-eduwisp/examples/upgrade.yml --syntax-check
           ANSIBLE_ROLES_PATH=$PWD ansible-playbook -i ansible-eduwisp/examples/inventory.example.yml ansible-eduwisp/examples/famiglia.yml --syntax-check

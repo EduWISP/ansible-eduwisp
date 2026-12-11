@@ -17,7 +17,7 @@ eduwisp_platform_release: "1.0.0-beta.1"
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
 
-# Aggiornamenti (aggiorna.yml): punti di ripristino conservati sul server.
+# Aggiornamenti (upgrade.yml): punti di ripristino conservati sul server.
 eduwisp_upgrade_dir: /var/backups/eduwisp/aggiornamenti
 eduwisp_upgrade_keep: 3
 # Spazio libero minimo (MB) prima di aggiornare.

@@ -102,7 +102,7 @@ Le versioni dei moduli sono fissate da un **rilascio della piattaforma** ([`rele
 Per aggiornare basta un comando:
 
 ```bash
-ANSIBLE_ROLES_PATH=.. ansible-playbook -i ~/eduwisp-inventory.yml examples/aggiorna.yml -e eduwisp_platform_release=0.13.0
+ANSIBLE_ROLES_PATH=.. ansible-playbook -i ~/eduwisp-inventory.yml examples/upgrade.yml -e eduwisp_platform_release=0.13.0
 ```
 
 La procedura:
@@ -119,7 +119,7 @@ Dopo un aggiornamento esegui di nuovo il playbook normale: applica le configuraz
 
 Per provare il ripristino: `-e eduwisp_upgrade_simulate_failure=true` fa fallire l'aggiornamento subito dopo le migrazioni. Per lo sviluppo, `eduwisp_modules` permette di indicare rami o commit al posto del rilascio.
 
-🇬🇧 *Module versions are pinned by a platform release (`releases/`). The role installs modules only on first install and stops if versions differ. Upgrade with `examples/aggiorna.yml`: pre-checks, restore point (Borg backup, `pg_dump`, venv and project copies), maintenance page (HTTP 503), install, migrate, verify. On any failure it restores venv, project and database automatically, verifies, and emails the admins.*
+🇬🇧 *Module versions are pinned by a platform release (`releases/`). The role installs modules only on first install and stops if versions differ. Upgrade with `examples/upgrade.yml`: pre-checks, restore point (Borg backup, `pg_dump`, venv and project copies), maintenance page (HTTP 503), install, migrate, verify. On any failure it restores venv, project and database automatically, verifies, and emails the admins.*
 
 ## Dipendenze / Dependencies
 
