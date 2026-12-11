@@ -76,7 +76,7 @@ eduwisp_map_tiles_user_agent: "EduWISP/1.0 (+https://github.com/EduWISP)"
 eduwisp_map_tiles_cache_size: 2g
 
 # TLS: il certificato è fornito dall'esterno (per esempio ACME via DNS con un altro ruolo).
-# Se i file esistono, nginx serve HTTPS; altrimenti solo HTTP con /admin/ limitato alle reti locali.
+# Se i file esistono, nginx serve HTTPS; altrimenti solo HTTP con le amministrazioni limitate alle reti locali.
 eduwisp_tls_certificate: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/fullchain.pem"
 eduwisp_tls_certificate_key: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/privkey.pem"
 
@@ -85,8 +85,8 @@ eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []
 # true = SSH solo da eduwisp_admin_networks (obbligatorie in quel caso).
 eduwisp_ssh_admin_only: false
-eduwisp_admin_networks: []          # reti ammesse per SSH/firewall e, se si attiva la riga sotto, per /admin/
-# Con TLS /admin/ è aperto (dietro login + 2FA). Mettendo true lo si limita a eduwisp_admin_networks.
+eduwisp_admin_networks: []          # reti ammesse per SSH/firewall e, se si attiva la riga sotto, per le amministrazioni
+# Con TLS le amministrazioni (/school/ e /family/) sono aperte (dietro login + 2FA). Mettendo true le si limita a eduwisp_admin_networks.
 # Variabile dedicata apposta, così la lista admin_networks (usata anche da SSH) non blocca da sola il web.
 eduwisp_admin_web_restricted: false
 # HSTS: includeSubDomains è sempre attivo. preload impegna i browser a forzare HTTPS su tutto il
