@@ -78,10 +78,13 @@
   notify: Riavvia crowdsec
 
 - name: Registra gli agenti remoti sulla LAPI
-  ansible.builtin.shell: >-
-    set -o pipefail;
-    cscli machines list -o json | grep -q '"{{ item.name }}"'
-    || cscli machines add '{{ item.name }}' --password '{{ eduwisp_crowdsec_agent_password }}'
+  # Niente pipefail: grep -q esce subito e manderebbe SIGPIPE a cscli, falsando l'esito.
+  ansible.builtin.shell: |
+    if cscli machines list -o json | grep -q '"{{ item.name }}"'; then
+      echo "gia presente"
+    else
+      cscli machines add '{{ item.name }}' --password '{{ eduwisp_crowdsec_agent_password }}' -f /dev/null
+    fi
   args: { executable: /bin/bash }
   register: eduwisp_crowdsec_add_machine
   changed_when: "'successfully' in (eduwisp_crowdsec_add_machine.stdout + eduwisp_crowdsec_add_machine.stderr) | lower"
@@ -90,10 +93,12 @@
   no_log: true
 
 - name: Registra i bouncer sulla LAPI
-  ansible.builtin.shell: >-
-    set -o pipefail;
-    cscli bouncers list -o json | grep -q '"{{ item.name }}"'
-    || cscli bouncers add '{{ item.name }}' -k '{{ item.key }}'
+  ansible.builtin.shell: |
+    if cscli bouncers list -o json | grep -q '"{{ item.name }}"'; then
+      echo "gia presente"
+    else
+      cscli bouncers add '{{ item.name }}' -k '{{ item.key }}'
+    fi
   args: { executable: /bin/bash }
   register: eduwisp_crowdsec_add_bouncer
   changed_when: "'api key' in (eduwisp_crowdsec_add_bouncer.stdout + eduwisp_crowdsec_add_bouncer.stderr) | lower"
