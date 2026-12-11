@@ -11,7 +11,7 @@ class UnixConnection(http.client.HTTPConnection):
     def connect(self):
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.sock.settimeout(10)
-        self.sock.connect("/run/eduwisp/gunicorn.sock")
+        self.sock.connect("{{ eduwisp_run }}/gunicorn.sock")
 
 
 conn = UnixConnection("{{ eduwisp_domains[0] }}")

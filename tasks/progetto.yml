@@ -6,13 +6,13 @@
 - name: Chiave di cifratura dei campi sensibili (generata una sola volta sul server, ADR-0025)
   ansible.builtin.shell: |
     umask 027
-    python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())' > /etc/eduwisp/cipher_key
+    python3 -c 'import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())' > {{ eduwisp_etc }}/cipher_key
   args:
-    creates: /etc/eduwisp/cipher_key
+    creates: {{ eduwisp_etc }}/cipher_key
 
 - name: Permessi della chiave di cifratura
   ansible.builtin.file:
-    path: /etc/eduwisp/cipher_key
+    path: {{ eduwisp_etc }}/cipher_key
     owner: root
     group: "{{ eduwisp_user }}"
     mode: "0640"

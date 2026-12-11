@@ -2,7 +2,7 @@
 {% set mostra_scuola = (eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true)) %}
 {% set mostra_famiglia = eduwisp_family | default(false) %}
 upstream eduwisp_app {
-    server unix:/run/eduwisp/gunicorn.sock fail_timeout=0;
+    server unix:{{ eduwisp_run }}/gunicorn.sock fail_timeout=0;
 }
 
 {% set intestazioni %}

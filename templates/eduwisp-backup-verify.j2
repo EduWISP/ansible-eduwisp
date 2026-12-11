@@ -5,7 +5,7 @@ set -euo pipefail
 umask 077
 
 export BORG_REPO={{ eduwisp_backup_repo | quote }}
-export BORG_PASSCOMMAND="cat /etc/eduwisp/borg_passphrase"
+export BORG_PASSCOMMAND="cat {{ eduwisp_etc }}/borg_passphrase"
 export BORG_RSH="ssh -i /root/.ssh/eduwisp_backup -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
 PROVA=eduwisp_prova_ripristino
 CARTELLA=$(mktemp -d /var/backups/eduwisp/verifica.XXXXXX)

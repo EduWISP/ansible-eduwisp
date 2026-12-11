@@ -27,9 +27,17 @@ eduwisp_upgrade_borg: true
 # Solo per provare il ripristino: fa fallire l'aggiornamento dopo le migrazioni.
 eduwisp_upgrade_simulate_failure: false
 
-eduwisp_user: eduwisp
-eduwisp_home: /opt/eduwisp
-eduwisp_db_name: eduwisp
+# Nome dell'istanza: distingue tutte le risorse (utente, cartelle, servizi, socket, DB,
+# file nginx/monit) così più istanze convivono sulla stessa VM (all-in-one: scuola + famiglia
+# su domini e database separati, ADR-0036). Lasciare "eduwisp" per l'installazione singola.
+eduwisp_instance: eduwisp
+eduwisp_user: "{{ eduwisp_instance }}"
+eduwisp_home: "/opt/{{ eduwisp_instance }}"
+eduwisp_db_name: "{{ eduwisp_instance }}"
+# Percorsi di configurazione, stato ed esecuzione, per istanza (segreti e chiavi separati).
+eduwisp_etc: "/etc/{{ eduwisp_instance }}"
+eduwisp_var: "/var/lib/{{ eduwisp_instance }}"
+eduwisp_run: "/run/{{ eduwisp_instance }}"
 eduwisp_gunicorn_workers: 3
 eduwisp_celery_concurrency: 2
 eduwisp_poll_interval_seconds: 900

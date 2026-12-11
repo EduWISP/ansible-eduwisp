@@ -9,7 +9,7 @@
 
 - name: Legge la password di Valkey
   ansible.builtin.slurp:
-    src: /etc/eduwisp/valkey_password
+    src: {{ eduwisp_etc }}/valkey_password
   register: eduwisp_valkey_password
   no_log: true
 
