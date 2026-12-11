@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 ---
-# Installa le versioni richieste dal rilascio. Usato alla prima installazione e da aggiorna.yml.
+# Installa le versioni richieste dal rilascio. Usato alla prima installazione e da upgrade.yml.
 - name: Ambiente virtuale e dipendenze di base
   ansible.builtin.pip:
     name:

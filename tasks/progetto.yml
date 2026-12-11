@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 ---
 # La chiave serve alle impostazioni: si crea qui, così vale sia per l'installazione sia per
-# gli aggiornamenti (aggiorna.yml).
+# gli aggiornamenti (upgrade.yml).
 - name: Chiave di cifratura dei campi sensibili (generata una sola volta sul server, ADR-0025)
   ansible.builtin.shell: |
     umask 027

@@ -41,7 +41,7 @@ upstream eduwisp_app {
 {% endset %}
 
 {% set applicazione %}
-    # Manutenzione durante gli aggiornamenti: 503 se esiste il file "attiva" (aggiorna.yml).
+    # Manutenzione durante gli aggiornamenti: 503 se esiste il file "attiva" (upgrade.yml).
     set $eduwisp_manutenzione "";
     if (-f {{ eduwisp_home }}/manutenzione/attiva) {
         set $eduwisp_manutenzione "A";

@@ -56,7 +56,7 @@
     fail_msg: >-
       I moduli {{ eduwisp_moduli_diversi | join(', ') }} sono a una versione diversa da quella
       richiesta (rilascio {{ eduwisp_platform_release }}). Per non cambiare il database senza backup,
-      il ruolo non li aggiorna: usa la procedura di aggiornamento (aggiorna.yml, vedi il README).
+      il ruolo non li aggiorna: usa la procedura di aggiornamento (upgrade.yml, vedi il README).
     quiet: true
 
 - name: Prima installazione dei moduli
