@@ -57,6 +57,17 @@
     and 'Nothing to install' not in eduwisp_crowdsec_coll.stdout
   notify: Riavvia crowdsec
 
+# Le reti private (RFC1918, loopback) sono già in whitelist di default dal parser
+# crowdsecurity/whitelists: la LAN della famiglia non viene mai bloccata. Qui aggiungo
+# solo i crawler legittimi (Google, Bing, ...), contro gli autoblocchi.
+- name: Whitelist dei crawler legittimi
+  ansible.builtin.command: cscli collections install crowdsecurity/whitelist-good-actors
+  register: eduwisp_crowdsec_wl
+  changed_when: >-
+    'already installed' not in eduwisp_crowdsec_wl.stdout
+    and 'Nothing to install' not in eduwisp_crowdsec_wl.stdout
+  notify: Riavvia crowdsec
+
 # --- Host che ospita la LAPI centrale ---------------------------------------
 - name: LAPI in ascolto sulla LAN di gestione
   ansible.builtin.replace:
