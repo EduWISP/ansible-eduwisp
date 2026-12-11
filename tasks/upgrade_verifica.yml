@@ -12,7 +12,7 @@
 - name: L'applicazione risponde
   ansible.builtin.command: "/usr/local/sbin/eduwisp-verifica-http {{ item.path }}"
   loop: >-
-    {{ [{'path': '/admin/login/', 'code': ('302' if eduwisp_portal else '200')}]
+    {{ [{'path': ('/school/login/' if ((eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true))) else '/family/login/'), 'code': ('302' if eduwisp_portal else '200')}]
        + ([{'path': '/api/protocol/v0/policy', 'code': '401'}] if eduwisp_devices | default(true) else [])
        + ([{'path': '/health/', 'code': '200'}] if eduwisp_health else [])
        + ([{'path': '/accedi/', 'code': '200'}] if eduwisp_portal else [])

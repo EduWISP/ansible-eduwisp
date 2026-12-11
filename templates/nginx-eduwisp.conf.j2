@@ -1,4 +1,6 @@
 # {{ ansible_managed }}
+{% set mostra_scuola = (eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true)) %}
+{% set mostra_famiglia = eduwisp_family | default(false) %}
 upstream eduwisp_app {
     server unix:/run/eduwisp/gunicorn.sock fail_timeout=0;
 }
@@ -28,7 +30,7 @@ upstream eduwisp_app {
 {% endset %}
 
 {% set reti_admin %}
-{# Senza TLS /admin/ è sempre ristretto alle reti locali. Con TLS resta aperto (dietro
+{# Senza TLS le amministrazioni sono sempre ristrette alle reti locali. Con TLS resta aperto (dietro
    login + 2FA) a meno che non si scelga esplicitamente eduwisp_admin_web_restricted:
    la restrizione NON si lega a eduwisp_admin_networks, che è già impostata per SSH e
    firewall e non deve far scattare da sola il blocco del pannello web. #}
@@ -78,7 +80,7 @@ upstream eduwisp_app {
     }
     location /media/ { return 404; }
     # Caricamento degli APK nel catalogo dell'amministrazione.
-    location /admin/eduwisp_apps/ {
+    location /school/eduwisp_apps/ {
         client_max_body_size 310m;
 {{ reti_admin }}
 {{ proxy }}
@@ -90,11 +92,20 @@ upstream eduwisp_app {
 {{ proxy }}
     }
     # Accesso all'amministrazione: limite contro i tentativi di indovinare la password.
-    location = /admin/login/ {
+{% if mostra_scuola %}
+    location = /school/login/ {
         limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
 {{ reti_admin }}
 {{ proxy }}
     }
+{% endif %}
+{% if mostra_famiglia %}
+    location = /family/login/ {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+{{ reti_admin }}
+{{ proxy }}
+    }
+{% endif %}
 {% if eduwisp_api %}
     # Accesso delle app mobili (ADR-0022): stesso limite del portale.
     location ~ ^/api/app/v1/accedi(/codice)?$ {
@@ -166,12 +177,20 @@ upstream eduwisp_app {
 {{ proxy }}
     }
 {% endif %}
-    # Amministrazione di Django: ristretta alle reti ammesse (vedi reti_admin).
-    # Le location più specifiche qui sopra (/admin/login/, /admin/eduwisp_apps/) vincono comunque.
-    location /admin/ {
+    # Amministrazioni di Django (scuola e famiglia): ristrette alle reti ammesse (reti_admin).
+    # Le location più specifiche qui sopra (/school/login/, /family/login/, /school/eduwisp_apps/) vincono.
+{% if mostra_scuola %}
+    location /school/ {
 {{ reti_admin }}
 {{ proxy }}
     }
+{% endif %}
+{% if mostra_famiglia %}
+    location /family/ {
+{{ reti_admin }}
+{{ proxy }}
+    }
+{% endif %}
     location / {
 {{ proxy }}
     }

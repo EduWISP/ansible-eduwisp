@@ -8,7 +8,7 @@
   ansible.builtin.debug:
     msg: >-
       Certificato non trovato in {{ eduwisp_tls_certificate }}: nginx serve solo HTTP
-      e /admin/ è raggiungibile solo da {{ eduwisp_admin_networks | join(', ') or 'nessuna rete' }}.
+      e le amministrazioni (/school/ e /family/) sono raggiungibili solo da {{ eduwisp_admin_networks | join(', ') or 'nessuna rete' }}.
   when: not eduwisp_cert.stat.exists
 
 - name: nginx può usare il socket di EduWISP

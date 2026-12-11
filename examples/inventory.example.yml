@@ -35,7 +35,7 @@ all:
       vars:
         eduwisp_ssh_port: 22
         eduwisp_ssh_allow_users: [root]
-        # Reti da cui si amministra (SSH e firewall; e /admin/ se attivi l'opzione sotto).
+        # Reti da cui si amministra (SSH e firewall; e le amministrazioni se attivi l'opzione sotto).
         eduwisp_admin_networks: [192.168.0.0/16]
         eduwisp_ids_interface: eth0
         eduwisp_tls_certificate: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/fullchain.pem"
@@ -46,8 +46,8 @@ all:
         # --- Opzioni di sicurezza (facoltative; qui mostrate commentate) ---
         # WAF comportamentale CrowdSec (difesa in profondità), spento di default:
         # eduwisp_crowdsec_enabled: true
-        # Limita /admin/ a eduwisp_admin_networks anche con TLS
-        # (default: /admin/ aperto da internet dietro login + verifica in due passaggi):
+        # Limita le amministrazioni a eduwisp_admin_networks anche con TLS
+        # (default: amministrazioni aperte da internet dietro login + verifica in due passaggi):
         # eduwisp_admin_web_restricted: true
         # HSTS preload: impegno difficile da annullare, attivalo solo quando sei pronto
         # a registrarti su hstspreload.org (includeSubDomains è già sempre attivo):

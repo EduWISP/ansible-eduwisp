@@ -1,20 +1,33 @@
 # {{ ansible_managed }}
-from django.contrib import admin
 from django.contrib.auth.decorators import login_required
 from django.urls import include, path
 from django.views.generic import RedirectView
+from eduwisp_users.admin_sites import family_admin, school_admin
 
+{% set mostra_scuola = (eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true)) %}
+{% set mostra_famiglia = eduwisp_family | default(false) %}
+{% set admin_predefinito = 'school' if mostra_scuola else 'family' %}
 {% if eduwisp_portal %}
 # L'amministrazione passa dall'accesso del portale, che chiede anche il codice di verifica
 # (ADR-0025): niente scorciatoia con la sola password.
-admin.site.login = login_required(admin.site.login)
+school_admin.login = login_required(school_admin.login)
+family_admin.login = login_required(family_admin.login)
 
 {% endif %}
 urlpatterns = [
 {% if not eduwisp_portal %}
-    path("", RedirectView.as_view(url="/admin/", permanent=False)),
+    path("", RedirectView.as_view(url="/{{ admin_predefinito }}/", permanent=False)),
 {% endif %}
-    path("admin/", admin.site.urls),
+{% if mostra_scuola %}
+    # Amministrazione scuola (istituti, classi, app, dispositivi).
+    path("school/", school_admin.urls),
+{% endif %}
+{% if mostra_famiglia %}
+    # Amministrazione famiglia (figli, regole): la scuola non vi accede (ADR-0024).
+    path("family/", family_admin.urls),
+{% endif %}
+    # Vecchio indirizzo unico: reindirizza all'amministrazione giusta.
+    path("admin/", RedirectView.as_view(url="/{{ admin_predefinito }}/", permanent=False)),
 {% if eduwisp_devices | default(true) %}
     path("", include("eduwisp_devices.urls")),
 {% endif %}
