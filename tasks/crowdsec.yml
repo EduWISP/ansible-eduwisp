@@ -1,9 +1,9 @@
 ---
-# Difesa in profondità: CrowdSec (rilevamento comportamentale, una specie di WAF).
-# Legge i log di nginx, riconosce gli attacchi automatici (scansioni, forza bruta, abusi
-# HTTP) e fa bloccare gli IP ostili dal bouncer a livello nftables. Si affianca a
-# fail2ban, al limite sui tentativi di accesso e al firewall; non li sostituisce.
-# Opzionale e spento di default: si attiva per singolo server con eduwisp_crowdsec_enabled.
+# Difesa in profondità: CrowdSec distribuito (ADR-0025; test di penetrazione del 2026-12-10).
+# Il reverse proxy è stream/SNI (ADR-0030): il blocco efficace è al bordo, sul proxy, dove
+# l'IP sorgente è quello reale del client. Qui gli app server fanno solo RILEVAMENTO dai log
+# HTTP di nginx (IP reali via proxy_protocol) e mandano le decisioni alla LAPI centrale.
+# Il bouncer nftables è nel ruolo ansible-eduwisp-proxy. Opzionale e spento di default.
 
 - name: Chiave del repository CrowdSec
   ansible.builtin.get_url:
@@ -11,12 +11,17 @@
     dest: /usr/share/keyrings/crowdsec.asc
     mode: "0644"
 
+- name: Dipendenza per il repository deb822
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+
 - name: Repository CrowdSec
   ansible.builtin.deb822_repository:
     name: crowdsec
     types: [deb]
     uris: "https://packagecloud.io/crowdsec/crowdsec/{{ ansible_distribution | lower }}"
-    suites: "{{ ansible_distribution_release }}"
+    suites: "{{ eduwisp_crowdsec_repo_suite | default('bookworm') }}"
     components: [main]
     signed_by: /usr/share/keyrings/crowdsec.asc
   register: eduwisp_crowdsec_repo
@@ -26,11 +31,9 @@
     update_cache: true
   when: eduwisp_crowdsec_repo is changed
 
-- name: Pacchetti CrowdSec (agente + bouncer nftables)
+- name: Motore CrowdSec (solo agente, il bouncer sta sul proxy)
   ansible.builtin.apt:
-    name:
-      - crowdsec
-      - crowdsec-firewall-bouncer-nftables
+    name: crowdsec
     state: present
 
 - name: Raccolta dei log di nginx per CrowdSec
@@ -38,7 +41,7 @@
     dest: /etc/crowdsec/acquis.d/nginx.yaml
     mode: "0644"
     content: |
-      # {{ ansible_managed }}
+      # Gestito da Ansible (EduWISP) — non modificare a mano
       filenames:
         - /var/log/nginx/access.log
         - /var/log/nginx/error.log
@@ -54,14 +57,98 @@
     and 'Nothing to install' not in eduwisp_crowdsec_coll.stdout
   notify: Riavvia crowdsec
 
+# Le reti private (RFC1918, loopback) sono già in whitelist di default dal parser
+# crowdsecurity/whitelists: la LAN della famiglia non viene mai bloccata. Qui aggiungo
+# solo i crawler legittimi (Google, Bing, ...), contro gli autoblocchi.
+- name: Whitelist dei crawler legittimi
+  ansible.builtin.command: cscli collections install crowdsecurity/whitelist-good-actors
+  register: eduwisp_crowdsec_wl
+  changed_when: >-
+    'already installed' not in eduwisp_crowdsec_wl.stdout
+    and 'Nothing to install' not in eduwisp_crowdsec_wl.stdout
+  notify: Riavvia crowdsec
+
+# --- Host che ospita la LAPI centrale ---------------------------------------
+- name: LAPI in ascolto sulla LAN di gestione
+  ansible.builtin.replace:
+    path: /etc/crowdsec/config.yaml
+    regexp: '(^\s*listen_uri:\s*).*$'
+    replace: '\g<1>{{ eduwisp_crowdsec_lapi_listen }}:8080'
+  when: eduwisp_crowdsec_is_lapi | bool
+  notify: Riavvia crowdsec
+
+- name: Registra gli agenti remoti sulla LAPI
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    cscli machines list -o json | grep -q '"{{ item.name }}"'
+    || cscli machines add '{{ item.name }}' --password '{{ eduwisp_crowdsec_agent_password }}'
+  args: { executable: /bin/bash }
+  register: eduwisp_crowdsec_add_machine
+  changed_when: "'successfully' in (eduwisp_crowdsec_add_machine.stdout + eduwisp_crowdsec_add_machine.stderr) | lower"
+  loop: "{{ eduwisp_crowdsec_register_agents }}"
+  when: eduwisp_crowdsec_is_lapi | bool
+  no_log: true
+
+- name: Registra i bouncer sulla LAPI
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    cscli bouncers list -o json | grep -q '"{{ item.name }}"'
+    || cscli bouncers add '{{ item.name }}' -k '{{ item.key }}'
+  args: { executable: /bin/bash }
+  register: eduwisp_crowdsec_add_bouncer
+  changed_when: "'api key' in (eduwisp_crowdsec_add_bouncer.stdout + eduwisp_crowdsec_add_bouncer.stderr) | lower"
+  loop: "{{ eduwisp_crowdsec_register_bouncers }}"
+  when: eduwisp_crowdsec_is_lapi | bool
+  no_log: true
+
+- name: "Modalità di applicazione: simulazione globale finché eduwisp_crowdsec_enforce è falso"
+  ansible.builtin.command: "cscli simulation {{ 'disable' if eduwisp_crowdsec_enforce | bool else 'enable' }} --global"
+  register: eduwisp_crowdsec_sim
+  changed_when: "'already' not in (eduwisp_crowdsec_sim.stdout + eduwisp_crowdsec_sim.stderr) | lower"
+  when: eduwisp_crowdsec_is_lapi | bool
+  notify: Riavvia crowdsec
+
+# --- Agenti remoti (LAPI su un altro host) ----------------------------------
+- name: Credenziali verso la LAPI remota
+  ansible.builtin.copy:
+    dest: /etc/crowdsec/local_api_credentials.yaml
+    mode: "0600"
+    content: |
+      # Gestito da Ansible (EduWISP) — non modificare a mano
+      url: {{ eduwisp_crowdsec_lapi_url }}
+      login: {{ eduwisp_crowdsec_agent_name }}
+      password: {{ eduwisp_crowdsec_agent_password }}
+  when: not (eduwisp_crowdsec_is_lapi | bool)
+  no_log: true
+  notify: Riavvia crowdsec
+
+- name: Disattiva la LAPI locale sugli agenti remoti
+  # Nel config.yaml l'unica chiave "enable:" (non "enabled:") è api.server.enable.
+  ansible.builtin.replace:
+    path: /etc/crowdsec/config.yaml
+    regexp: '^(\s*)enable:\s*true\s*$'
+    replace: '\g<1>enable: false'
+  when: not (eduwisp_crowdsec_is_lapi | bool)
+  notify: Riavvia crowdsec
+
+# --- Server indipendente (senza proxy): il bouncer gira qui, è lui il bordo ----------
+# In questa topologia l'host vede l'IP reale del client, quindi il blocco nftables locale
+# è efficace. Il pacchetto registra da solo il bouncer sulla LAPI locale (postinst).
+- name: Bouncer nftables locale (solo server indipendente)
+  ansible.builtin.apt:
+    name: crowdsec-firewall-bouncer-nftables
+    state: present
+  when: eduwisp_crowdsec_bouncer_local | bool
+
+- name: Bouncer locale attivo all'avvio
+  ansible.builtin.systemd_service:
+    name: crowdsec-firewall-bouncer
+    enabled: true
+    state: started
+  when: eduwisp_crowdsec_bouncer_local | bool
+
 - name: CrowdSec attivo all'avvio
   ansible.builtin.systemd_service:
     name: crowdsec
-    enabled: true
-    state: started
-
-- name: Bouncer nftables attivo all'avvio
-  ansible.builtin.systemd_service:
-    name: crowdsec-firewall-bouncer
     enabled: true
     state: started
