@@ -102,6 +102,23 @@ eduwisp_fail2ban_ignoreip: []
 # WAF comportamentale CrowdSec (difesa in profondità), spento di default. Attivandolo
 # installa l'agente e il bouncer nftables, che blocca gli IP ostili visti nei log di nginx.
 eduwisp_crowdsec_enabled: false
+# Suite apt del repo ufficiale CrowdSec: Debian 13 non la pubblica ancora, uso bookworm
+# (binari Go statici, compatibili con trixie). Debian non pacchettizza il bouncer nftables.
+eduwisp_crowdsec_repo_suite: bookworm
+
+# CrowdSec distribuito (ADR-0025, test di penetrazione del 2026-12-10).
+# Architettura: il proxy è stream/SNI, quindi il blocco efficace è al bordo (sul proxy).
+# Qui gli app server fanno solo RILEVAMENTO dai log HTTP di nginx (IP reali via proxy_protocol)
+# e inviano le decisioni a una LAPI centrale; il bouncer sta sul proxy (ruolo ansible-eduwisp-proxy).
+eduwisp_crowdsec_is_lapi: false          # true solo sull'host che ospita la LAPI centrale
+eduwisp_crowdsec_lapi_listen: ""         # IP della LAN di gestione su cui la LAPI ascolta (solo host LAPI)
+eduwisp_crowdsec_lapi_url: ""            # URL della LAPI per gli agenti remoti, es. http://10.0.0.19:8080
+eduwisp_crowdsec_agent_name: "{{ inventory_hostname }}"
+eduwisp_crowdsec_agent_password: ""      # dal vault; stessa per tutti gli agenti, nome diverso
+eduwisp_crowdsec_register_agents: []     # sull'host LAPI: [{name: family.eduwisp.org}, ...] da registrare
+eduwisp_crowdsec_register_bouncers: []   # sull'host LAPI: [{name: proxy, key: "<chiave>"}]
+eduwisp_crowdsec_enforce: false          # false = simulazione globale (rileva ma non blocca davvero)
+eduwisp_crowdsec_bouncer_local: false    # true solo se un bouncer gira su questo stesso host (qui mai)
 
 # Reverse proxy con TLS passante (ansible-eduwisp-proxy, ADR-0030): indirizzi da cui arriva.
 # Se presenti, nginx ascolta anche su eduwisp_proxy_port con il protocollo PROXY e il firewall

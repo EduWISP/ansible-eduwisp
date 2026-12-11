@@ -68,11 +68,13 @@
     state: restarted
   when: eduwisp_crowdsec_enabled | default(false)
 
-# Il flush ruleset del nostro nftables cancella le tabelle del bouncer: va riavviato
-# dopo ogni ricarica di nftables perché le ricrei. Definito dopo "Ricarica nftables"
-# così l'ordine di esecuzione degli handler è corretto.
+# Solo se un bouncer gira su QUESTO host (di norma no: nell'architettura distribuita
+# il bouncer sta sul proxy). Il flush ruleset del nostro nftables cancella le tabelle
+# del bouncer, quindi va riavviato dopo ogni ricarica di nftables perché le ricrei.
 - name: Riavvia crowdsec-firewall-bouncer
   ansible.builtin.systemd_service:
     name: crowdsec-firewall-bouncer
     state: restarted
-  when: eduwisp_crowdsec_enabled | default(false)
+  when:
+    - eduwisp_crowdsec_enabled | default(false)
+    - eduwisp_crowdsec_bouncer_local | default(false)
