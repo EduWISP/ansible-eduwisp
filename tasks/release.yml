@@ -18,6 +18,14 @@
     eduwisp_moduli_richiesti: >-
       {{ eduwisp_moduli_richiesti | selectattr('name', 'in', eduwisp_family_moduli) | list }}
 
+- name: Istanza scuola separata, senza il controllo familiare (ADR-0031, ADR-0036)
+  # All-in-one: la scuola tiene tutti i moduli tranne eduwisp-family, così l'amministrazione
+  # scuola non mostra la famiglia e le due istanze restano distinte sulla stessa VM.
+  when: eduwisp_school_instance_separate | bool
+  ansible.builtin.set_fact:
+    eduwisp_moduli_richiesti: >-
+      {{ eduwisp_moduli_richiesti | rejectattr('name', 'equalto', 'eduwisp-family') | list }}
+
 - name: Commit corrispondenti a rami e tag
   ansible.builtin.command: "git ls-remote --exit-code https://github.com/EduWISP/{{ item.name }} {{ item.version }}"
   loop: "{{ eduwisp_moduli_richiesti | rejectattr('version', 'match', '^[0-9a-f]{40}$') | list }}"

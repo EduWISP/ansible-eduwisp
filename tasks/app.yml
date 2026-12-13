@@ -11,38 +11,51 @@
     - { path: "{{ eduwisp_home }}/project" , owner: root }
     - { path: "{{ eduwisp_home }}/project/eduwisp_server", owner: root }
     - { path: "{{ eduwisp_home }}/static", owner: root, mode: "0755" }
-    - { path: /etc/eduwisp, owner: root }
-    - { path: /var/lib/eduwisp, mode: "0750" }
+    - { path: "{{ eduwisp_etc }}", owner: root }
+    - { path: "{{ eduwisp_var }}", mode: "0750" }
     # Loghi delle app, letti da nginx (gruppo eduwisp); APK non pubblici (ADR-0020).
     - { path: "{{ eduwisp_home }}/media" }
-    - { path: /var/lib/eduwisp/privato, mode: "0700" }
+    - { path: "{{ eduwisp_var }}/privato", mode: "0700" }
     # APK del DPC per la registrazione con il QR code, servito da nginx.
     - { path: "{{ eduwisp_home }}/dpc", owner: root }
 
 - name: Chiave segreta di Django (generata una sola volta sul server)
   ansible.builtin.shell: |
     umask 027
-    python3 -c 'import secrets; print(secrets.token_urlsafe(64))' > /etc/eduwisp/secret_key
+    python3 -c 'import secrets; print(secrets.token_urlsafe(64))' > {{ eduwisp_etc }}/secret_key
   args:
-    creates: /etc/eduwisp/secret_key
+    creates: "{{ eduwisp_etc }}/secret_key"
 
 - name: Permessi della chiave segreta
   ansible.builtin.file:
-    path: /etc/eduwisp/secret_key
+    path: "{{ eduwisp_etc }}/secret_key"
     owner: root
     group: "{{ eduwisp_user }}"
     mode: "0640"
 
-- name: Password di Valkey (generata una sola volta sul server)
+# Valkey: un solo broker per macchina. La password è un segreto master unico (root), di cui
+# ogni istanza tiene una copia leggibile dal proprio utente. Così in all-in-one scuola e
+# famiglia condividono lo stesso broker (indici DB diversi) senza dipendere da gruppi comuni.
+- name: Cartella del segreto master di Valkey (per macchina)
+  ansible.builtin.file:
+    path: "{{ eduwisp_valkey_master_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Password master di Valkey (generata una sola volta per macchina)
   ansible.builtin.shell: |
     umask 027
-    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > /etc/eduwisp/valkey_password
+    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_valkey_master_path }}
   args:
-    creates: /etc/eduwisp/valkey_password
+    creates: "{{ eduwisp_valkey_master_path }}"
 
-- name: Permessi della password di Valkey
-  ansible.builtin.file:
-    path: /etc/eduwisp/valkey_password
+- name: Copia della password di Valkey per l'istanza (leggibile dall'utente)
+  ansible.builtin.copy:
+    src: "{{ eduwisp_valkey_master_path }}"
+    remote_src: true
+    dest: "{{ eduwisp_valkey_password_path }}"
     owner: root
     group: "{{ eduwisp_user }}"
     mode: "0640"
@@ -72,13 +85,13 @@
 - name: Servizio systemd (con isolamento)
   ansible.builtin.template:
     src: eduwisp.service.j2
-    dest: /etc/systemd/system/eduwisp.service
+    dest: /etc/systemd/system/{{ eduwisp_service }}.service
     mode: "0644"
   notify: [Ricarica systemd, Riavvia eduwisp]
 
 - name: Servizio EduWISP attivo
   ansible.builtin.systemd_service:
-    name: eduwisp
+    name: "{{ eduwisp_service }}"
     enabled: true
     state: started
     daemon_reload: true

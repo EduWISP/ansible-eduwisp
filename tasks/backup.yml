@@ -17,13 +17,13 @@
 - name: Passphrase dell'archivio (generata una sola volta sul server)
   ansible.builtin.shell: |
     umask 077
-    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > /etc/eduwisp/borg_passphrase
+    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_etc }}/borg_passphrase
   args:
-    creates: /etc/eduwisp/borg_passphrase
+    creates: "{{ eduwisp_etc }}/borg_passphrase"
 
 - name: Permessi della passphrase
   ansible.builtin.file:
-    path: /etc/eduwisp/borg_passphrase
+    path: "{{ eduwisp_etc }}/borg_passphrase"
     owner: root
     group: root
     mode: "0600"

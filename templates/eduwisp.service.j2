@@ -10,10 +10,10 @@ Wants=postgresql.service
 Type=notify
 User={{ eduwisp_user }}
 Group={{ eduwisp_user }}
-RuntimeDirectory=eduwisp
+RuntimeDirectory={{ eduwisp_instance }}
 WorkingDirectory={{ eduwisp_home }}/project
 Environment=DJANGO_SETTINGS_MODULE=eduwisp_server.settings
-ExecStart={{ eduwisp_home }}/venv/bin/gunicorn eduwisp_server.wsgi:application --workers {{ eduwisp_gunicorn_workers }} --bind unix:/run/eduwisp/gunicorn.sock --umask 007 --no-control-socket --access-logfile - --forwarded-allow-ips="*"
+ExecStart={{ eduwisp_home }}/venv/bin/gunicorn eduwisp_server.wsgi:application --workers {{ eduwisp_gunicorn_workers }} --bind unix:{{ eduwisp_run }}/gunicorn.sock --umask 007 --no-control-socket --access-logfile - --forwarded-allow-ips="*"
 ExecReload=/bin/kill -s HUP $MAINPID
 Restart=on-failure
 
@@ -39,7 +39,7 @@ CapabilityBoundingSet=
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 ReadOnlyPaths={{ eduwisp_home }}
-ReadWritePaths=/run/eduwisp {{ eduwisp_home }}/media /var/lib/eduwisp/privato
+ReadWritePaths={{ eduwisp_run }} {{ eduwisp_home }}/media {{ eduwisp_var }}/privato
 
 [Install]
 WantedBy=multi-user.target

@@ -27,7 +27,7 @@
 - name: Sito nginx
   ansible.builtin.template:
     src: nginx-eduwisp.conf.j2
-    dest: /etc/nginx/sites-available/eduwisp.conf
+    dest: /etc/nginx/sites-available/{{ eduwisp_service }}.conf
     mode: "0644"
   vars:
     eduwisp_tls: "{{ eduwisp_cert.stat.exists }}"
@@ -39,7 +39,7 @@
     path: "{{ item.path }}"
     state: "{{ item.state }}"
   loop:
-    - { src: /etc/nginx/sites-available/eduwisp.conf, path: /etc/nginx/sites-enabled/eduwisp.conf, state: link }
+    - { src: "/etc/nginx/sites-available/{{ eduwisp_service }}.conf", path: "/etc/nginx/sites-enabled/{{ eduwisp_service }}.conf", state: link }
     - { path: /etc/nginx/sites-enabled/default, state: absent }
   notify: Ricarica nginx
 

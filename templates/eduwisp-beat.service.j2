@@ -12,7 +12,7 @@ Group={{ eduwisp_user }}
 SupplementaryGroups=valkey
 WorkingDirectory={{ eduwisp_home }}/project
 Environment=DJANGO_SETTINGS_MODULE=eduwisp_server.settings
-ExecStart={{ eduwisp_home }}/venv/bin/celery -A eduwisp_server beat --loglevel INFO --schedule /var/lib/eduwisp/celerybeat-schedule
+ExecStart={{ eduwisp_home }}/venv/bin/celery -A eduwisp_server beat --loglevel INFO --schedule {{ eduwisp_var }}/celerybeat-schedule
 Restart=on-failure
 RestartSec=5
 
@@ -37,7 +37,7 @@ CapabilityBoundingSet=
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 ReadOnlyPaths={{ eduwisp_home }}
-ReadWritePaths=/var/lib/eduwisp
+ReadWritePaths={{ eduwisp_var }}
 
 [Install]
 WantedBy=multi-user.target
