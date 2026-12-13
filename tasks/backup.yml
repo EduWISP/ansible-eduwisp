@@ -19,11 +19,11 @@
     umask 077
     python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_etc }}/borg_passphrase
   args:
-    creates: {{ eduwisp_etc }}/borg_passphrase
+    creates: "{{ eduwisp_etc }}/borg_passphrase"
 
 - name: Permessi della passphrase
   ansible.builtin.file:
-    path: {{ eduwisp_etc }}/borg_passphrase
+    path: "{{ eduwisp_etc }}/borg_passphrase"
     owner: root
     group: root
     mode: "0600"
