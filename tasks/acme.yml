@@ -1,0 +1,23 @@
+---
+# Deposito del certificato via acme.sh dal primario DNS (ADR-0030).
+# Prepara la cartella dove il primario deposita il certificato e riautorizza la sua chiave di
+# deploy (limitata al suo IP). Dopo una reinstallazione basta rilanciare il playbook e poi il
+# deploy di acme.sh sul primario: il certificato vero torna senza passaggi a mano.
+# Attivo solo se è impostata eduwisp_acme_deploy_key (altrimenti comportamento storico invariato).
+- name: Cartella del certificato (dove acme.sh deposita fullchain e chiave)
+  ansible.builtin.file:
+    path: "{{ eduwisp_tls_certificate | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: eduwisp_acme_deploy_key | length > 0
+
+- name: Chiave di deploy del primario autorizzata (limitata al suo IP)
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ eduwisp_acme_deploy_key }}"
+    key_options: '{{ ("from=\"" + eduwisp_acme_deploy_from + "\",restrict") if eduwisp_acme_deploy_from else "restrict" }}'
+    exclusive: false
+    state: present
+  when: eduwisp_acme_deploy_key | length > 0

@@ -108,6 +108,13 @@ eduwisp_map_tiles_cache_size: 2g
 eduwisp_tls_certificate: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/fullchain.pem"
 eduwisp_tls_certificate_key: "/etc/letsencrypt/live/{{ eduwisp_domains[0] }}/privkey.pem"
 
+# Deposito del certificato gestito da acme.sh sul primario DNS (ADR-0030).
+# Con eduwisp_acme_deploy_key impostata, il ruolo prepara la cartella del certificato e
+# riautorizza la chiave di deploy del primario (limitata al suo IP con from="..."), così dopo
+# una reinstallazione il certificato vero torna senza passaggi a mano. Vuota = nessuna gestione.
+eduwisp_acme_deploy_key: ""     # chiave pubblica SSH del primario autorizzata a depositare il certificato
+eduwisp_acme_deploy_from: ""    # IP del primario, per limitare l'uso della chiave (from="...")
+
 # Sicurezza.
 eduwisp_ssh_port: 22
 eduwisp_ssh_allow_users: []

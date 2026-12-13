@@ -39,6 +39,7 @@
   tags: [app]
 - ansible.builtin.import_tasks: queue.yml
   tags: [queue, app]
+- ansible.builtin.import_tasks: acme.yml
 - ansible.builtin.import_tasks: web.yml
   tags: [web]
 - ansible.builtin.import_tasks: crowdsec.yml
