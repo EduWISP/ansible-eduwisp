@@ -40,7 +40,7 @@
     - name: Configurazione di Monit
       ansible.builtin.template:
         src: monit-eduwisp.j2
-        dest: /etc/monit/conf.d/eduwisp
+        dest: /etc/monit/conf.d/{{ eduwisp_service }}
         owner: root
         group: root
         mode: "0600"

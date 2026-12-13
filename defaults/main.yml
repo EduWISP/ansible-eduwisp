@@ -38,6 +38,20 @@ eduwisp_db_name: "{{ eduwisp_instance }}"
 eduwisp_etc: "/etc/{{ eduwisp_instance }}"
 eduwisp_var: "/var/lib/{{ eduwisp_instance }}"
 eduwisp_run: "/run/{{ eduwisp_instance }}"
+# Nomi delle unità systemd e dei file nginx/monit, per istanza (gunicorn, worker Celery, beat,
+# backup). Con eduwisp_instance "eduwisp" restano eduwisp.service, eduwisp-worker, ecc.
+eduwisp_service: "{{ eduwisp_instance }}"
+eduwisp_worker_service: "{{ eduwisp_service }}-worker"
+eduwisp_beat_service: "{{ eduwisp_service }}-beat"
+eduwisp_backup_service: "{{ eduwisp_service }}-backup"
+# Broker Valkey/Celery: un solo demone per macchina. In all-in-one la password è un segreto
+# condiviso (stesso file per tutte le istanze) e ogni istanza usa un indice DB distinto, così
+# le code Celery non si mescolano. Per l'installazione singola restano i valori di sempre.
+eduwisp_valkey_password_path: "{{ eduwisp_etc }}/valkey_password"
+eduwisp_valkey_db: 0
+# Gruppo che può leggere la password condivisa (in all-in-one: "valkey", di cui ogni
+# utente d'istanza fa già parte per il socket). Installazione singola: l'utente stesso.
+eduwisp_valkey_password_group: "{{ eduwisp_user }}"
 eduwisp_gunicorn_workers: 3
 eduwisp_celery_concurrency: 2
 eduwisp_poll_interval_seconds: 900

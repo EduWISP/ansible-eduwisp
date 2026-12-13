@@ -1,7 +1,7 @@
 # {{ ansible_managed }}
 {% set mostra_scuola = (eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true)) %}
 {% set mostra_famiglia = eduwisp_family | default(false) %}
-upstream eduwisp_app {
+upstream {{ eduwisp_service }}_app {
     server unix:{{ eduwisp_run }}/gunicorn.sock fail_timeout=0;
 }
 
@@ -26,7 +26,7 @@ upstream eduwisp_app {
         proxy_hide_header X-Frame-Options;
         proxy_hide_header X-Content-Type-Options;
         proxy_hide_header Referrer-Policy;
-        proxy_pass http://eduwisp_app;
+        proxy_pass http://{{ eduwisp_service }}_app;
 {% endset %}
 
 {% set reti_admin %}

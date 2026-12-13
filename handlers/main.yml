@@ -32,7 +32,7 @@
 
 - name: Riavvia eduwisp
   ansible.builtin.systemd_service:
-    name: eduwisp
+    name: "{{ eduwisp_service }}"
     state: restarted
 
 - name: Ricarica nginx
@@ -47,13 +47,13 @@
 
 - name: Riavvia eduwisp-worker
   ansible.builtin.systemd_service:
-    name: eduwisp-worker
+    name: "{{ eduwisp_worker_service }}"
     state: restarted
   failed_when: false
 
 - name: Riavvia eduwisp-beat
   ansible.builtin.systemd_service:
-    name: eduwisp-beat
+    name: "{{ eduwisp_beat_service }}"
     state: restarted
   failed_when: false
 

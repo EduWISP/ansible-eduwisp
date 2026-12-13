@@ -36,15 +36,15 @@
 - name: Password di Valkey (generata una sola volta sul server)
   ansible.builtin.shell: |
     umask 027
-    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_etc }}/valkey_password
+    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_valkey_password_path }}
   args:
-    creates: {{ eduwisp_etc }}/valkey_password
+    creates: {{ eduwisp_valkey_password_path }}
 
 - name: Permessi della password di Valkey
   ansible.builtin.file:
-    path: {{ eduwisp_etc }}/valkey_password
+    path: {{ eduwisp_valkey_password_path }}
     owner: root
-    group: "{{ eduwisp_user }}"
+    group: "{{ eduwisp_valkey_password_group }}"
     mode: "0640"
 
 - name: Versioni dei moduli
@@ -72,13 +72,13 @@
 - name: Servizio systemd (con isolamento)
   ansible.builtin.template:
     src: eduwisp.service.j2
-    dest: /etc/systemd/system/eduwisp.service
+    dest: /etc/systemd/system/{{ eduwisp_service }}.service
     mode: "0644"
   notify: [Ricarica systemd, Riavvia eduwisp]
 
 - name: Servizio EduWISP attivo
   ansible.builtin.systemd_service:
-    name: eduwisp
+    name: "{{ eduwisp_service }}"
     enabled: true
     state: started
     daemon_reload: true

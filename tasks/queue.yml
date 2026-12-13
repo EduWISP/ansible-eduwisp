@@ -9,7 +9,7 @@
 
 - name: Legge la password di Valkey
   ansible.builtin.slurp:
-    src: {{ eduwisp_etc }}/valkey_password
+    src: {{ eduwisp_valkey_password_path }}
   register: eduwisp_valkey_password
   no_log: true
 
@@ -53,10 +53,12 @@
 
 - name: Servizi Celery (worker e beat), isolati
   ansible.builtin.template:
-    src: "{{ item }}.service.j2"
-    dest: "/etc/systemd/system/{{ item }}.service"
+    src: "{{ item.tmpl }}"
+    dest: "/etc/systemd/system/{{ item.unit }}.service"
     mode: "0644"
-  loop: [eduwisp-worker, eduwisp-beat]
+  loop:
+    - { tmpl: eduwisp-worker.service.j2, unit: "{{ eduwisp_worker_service }}" }
+    - { tmpl: eduwisp-beat.service.j2, unit: "{{ eduwisp_beat_service }}" }
   notify: [Ricarica systemd, Riavvia eduwisp-worker, Riavvia eduwisp-beat]
 
 - name: Celery worker e beat attivi
@@ -65,4 +67,6 @@
     enabled: true
     state: started
     daemon_reload: true
-  loop: [eduwisp-worker, eduwisp-beat]
+  loop:
+    - "{{ eduwisp_worker_service }}"
+    - "{{ eduwisp_beat_service }}"
