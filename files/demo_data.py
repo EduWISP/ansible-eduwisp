@@ -2,9 +2,9 @@
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 """Dati di esempio per l'ambiente demo (ADR-0015). TUTTI INVENTATI: nessuna persona reale.
 
-Liceo scientifico piccolo: 2 sezioni (A ordinamento, B scienze applicate) e 5 anni, cioè
-10 classi, 50 studenti e 13 docenti. Tablet personali per il biennio, un carrello condiviso
-per sezione.
+Liceo scientifico di Matera: 3 sezioni (A e C ordinamento, B scienze applicate) e 5 anni,
+cioè 15 classi, 75 studenti (5 per classe) e i docenti delle discipline. Tablet personali
+per il biennio, un carrello condiviso per sezione.
 Famiglie (ADR-0018): un referente per studente e spesso un secondo familiare; casi con un solo
 genitore, tutori, affidatari, un collegamento disattivato e fratelli nello stesso istituto.
 Maggiorenni: data della maggiore età per tutti; chi è già maggiorenne ha scelto (o non ancora)
@@ -51,12 +51,12 @@ from eduwisp_school.models import (
 )
 from eduwisp_users.models import Membership, Organization, Role
 
-SLUG = "liceo-esempio"
-NOME = "Liceo Scientifico «Città di Esempio» (dati fittizi)"
-DOMINIO_EMAIL = "liceo-esempio.invalid"  # .invalid: dominio riservato, non esiste (RFC 2606)
-SEZIONI = "AB"
+SLUG = "liceo-dante-matera-demo"
+NOME = "Liceo Scientifico «Dante Alighieri» — Matera (istituto dimostrativo, dati fittizi)"
+DOMINIO_EMAIL = "liceo-dante-matera.invalid"  # .invalid: dominio riservato, non esiste (RFC 2606)
+SEZIONI = "ABC"  # A e C a ordinamento, B scienze applicate
 SCIENZE_APPLICATE = "B"
-STUDENTI_PER_CLASSE = (5, 5, 5, 5, 5)  # dal primo al quinto anno: 50 studenti
+STUDENTI_PER_CLASSE = (5, 5, 5, 5, 5)  # 5 per classe, dal primo al quinto: 75 studenti in 3 sezioni
 
 NOMI = """Alessandro Alice Andrea Anna Antonio Arianna Aurora Beatrice Bianca Camilla Carlo Caterina
 Chiara Christian Cristina Daniele Davide Diego Edoardo Elena Elisa Emanuele Emma Enea Federica
@@ -488,12 +488,13 @@ def controllo_familiare_demo():
             "usage_access": True, "notification": True,
         },
     )
-    # Piazza Vittorio Veneto, Matera: luogo pubblico, solo come esempio
+    # Viale delle Nazioni Unite, Matera (zona della scuola dimostrativa): coordinata
+    # approssimativa, solo come esempio pubblico.
     if hasattr(LastLocation, "scrivi"):  # posizione cifrata (ADR-0025)
-        LastLocation.scrivi(telefono, 40.66645, 16.60425, 15, adesso)
+        LastLocation.scrivi(telefono, 40.66500, 16.59700, 15, adesso)
     else:
         LastLocation.objects.create(
-            device=telefono, latitude=40.66645, longitude=16.60425, accuracy_m=15, taken_at=adesso
+            device=telefono, latitude=40.66500, longitude=16.59700, accuracy_m=15, taken_at=adesso
         )
     app = [
         ("org.example.video", "Video (esempio)", 2400),
