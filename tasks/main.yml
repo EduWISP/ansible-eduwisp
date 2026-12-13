@@ -49,3 +49,4 @@
   when: eduwisp_backup_enabled
 - ansible.builtin.import_tasks: monitoring.yml
   tags: [monitoring]
+  when: eduwisp_host_setup | default(true)

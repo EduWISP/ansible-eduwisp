@@ -31,6 +31,10 @@ eduwisp_upgrade_simulate_failure: false
 # file nginx/monit) così più istanze convivono sulla stessa VM (all-in-one: scuola + famiglia
 # su domini e database separati, ADR-0036). Lasciare "eduwisp" per l'installazione singola.
 eduwisp_instance: eduwisp
+# Impostazioni per-macchina (una volta sola): monit globale e altre risorse condivise.
+# Vera solo per l'installazione singola e per la prima istanza dell'all-in-one; mettere a
+# "false" sulle istanze successive della stessa VM, così non si duplicano le direttive globali.
+eduwisp_host_setup: true
 eduwisp_user: "{{ eduwisp_instance }}"
 eduwisp_home: "/opt/{{ eduwisp_instance }}"
 eduwisp_db_name: "{{ eduwisp_instance }}"
@@ -44,14 +48,13 @@ eduwisp_service: "{{ eduwisp_instance }}"
 eduwisp_worker_service: "{{ eduwisp_service }}-worker"
 eduwisp_beat_service: "{{ eduwisp_service }}-beat"
 eduwisp_backup_service: "{{ eduwisp_service }}-backup"
-# Broker Valkey/Celery: un solo demone per macchina. In all-in-one la password è un segreto
-# condiviso (stesso file per tutte le istanze) e ogni istanza usa un indice DB distinto, così
-# le code Celery non si mescolano. Per l'installazione singola restano i valori di sempre.
+# Broker Valkey/Celery: un solo demone per macchina. La password è un segreto master unico
+# (eduwisp_valkey_master_path, root) di cui ogni istanza tiene una copia leggibile dal proprio
+# utente. In all-in-one le istanze condividono lo stesso master e usano indici DB distinti, così
+# le code Celery non si mescolano. Per l'installazione singola il risultato è lo stesso di prima.
+eduwisp_valkey_master_path: "/etc/eduwisp-common/valkey_password"
 eduwisp_valkey_password_path: "{{ eduwisp_etc }}/valkey_password"
 eduwisp_valkey_db: 0
-# Gruppo che può leggere la password condivisa (in all-in-one: "valkey", di cui ogni
-# utente d'istanza fa già parte per il socket). Installazione singola: l'utente stesso.
-eduwisp_valkey_password_group: "{{ eduwisp_user }}"
 eduwisp_gunicorn_workers: 3
 eduwisp_celery_concurrency: 2
 eduwisp_poll_interval_seconds: 900
@@ -84,6 +87,9 @@ eduwisp_family_moduli:
   - eduwisp-utils
   - eduwisp-users
   - eduwisp-family
+# Istanza scuola separata (all-in-one): tutti i moduli del rilascio tranne il controllo
+# familiare, così l'amministrazione scuola non si tira dietro la famiglia (ADR-0031, ADR-0036).
+eduwisp_school_instance_separate: false
 # Indice degli indirizzi per mostrare via e numero civico della posizione (eduwisp-family,
 # strumenti/costruisci_indirizzi.py): percorso del file SQLite sulla macchina da cui si lancia
 # Ansible. Le coordinate non escono dal server: niente servizi esterni. Vuoto = niente indirizzo.

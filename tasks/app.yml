@@ -33,18 +33,31 @@
     group: "{{ eduwisp_user }}"
     mode: "0640"
 
-- name: Password di Valkey (generata una sola volta sul server)
+# Valkey: un solo broker per macchina. La password è un segreto master unico (root), di cui
+# ogni istanza tiene una copia leggibile dal proprio utente. Così in all-in-one scuola e
+# famiglia condividono lo stesso broker (indici DB diversi) senza dipendere da gruppi comuni.
+- name: Cartella del segreto master di Valkey (per macchina)
+  ansible.builtin.file:
+    path: "{{ eduwisp_valkey_master_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Password master di Valkey (generata una sola volta per macchina)
   ansible.builtin.shell: |
     umask 027
-    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_valkey_password_path }}
+    python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_valkey_master_path }}
   args:
-    creates: "{{ eduwisp_valkey_password_path }}"
+    creates: "{{ eduwisp_valkey_master_path }}"
 
-- name: Permessi della password di Valkey
-  ansible.builtin.file:
-    path: "{{ eduwisp_valkey_password_path }}"
+- name: Copia della password di Valkey per l'istanza (leggibile dall'utente)
+  ansible.builtin.copy:
+    src: "{{ eduwisp_valkey_master_path }}"
+    remote_src: true
+    dest: "{{ eduwisp_valkey_password_path }}"
     owner: root
-    group: "{{ eduwisp_valkey_password_group }}"
+    group: "{{ eduwisp_user }}"
     mode: "0640"
 
 - name: Versioni dei moduli

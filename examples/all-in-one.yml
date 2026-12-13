@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Esempio: scuola e famiglia sulla STESSA VM, su domini e database separati (ADR-0036).
+# Due play sullo stesso host: prima la scuola (fa anche la configurazione di macchina),
+# poi la famiglia (solo la sua istanza). Restano due installazioni distinte: utenti,
+# database, servizi, socket, nginx e cartelle separati.
+#
+#   ansible-playbook -i inventory.yml all-in-one.yml -l allinone.example.org
+#
+# Prima di usarlo cambia i due domini qui sotto e predisponi i certificati TLS per entrambi
+# (ognuno nel percorso derivato dal proprio dominio). Il broker Valkey è uno solo: la
+# password è condivisa e ogni istanza usa un indice di database diverso, così le code non
+# si mescolano.
+---
+- name: Istanza SCUOLA (+ configurazione di macchina)
+  hosts: allinone.example.org
+  force_handlers: true
+  vars:
+    eduwisp_instance: school
+    eduwisp_domains: [scuola.example.org]
+    eduwisp_school_instance_separate: true
+    eduwisp_host_setup: true
+    eduwisp_valkey_db: 0
+  roles:
+    - role: ansible-eduwisp
+
+- name: Istanza FAMIGLIA (solo la sua istanza)
+  hosts: allinone.example.org
+  force_handlers: true
+  vars:
+    eduwisp_instance: family
+    eduwisp_domains: [famiglia.example.org]
+    eduwisp_family_instance_separate: true
+    # La configurazione di macchina (monit globale, ecc.) l'ha già fatta la scuola.
+    eduwisp_host_setup: false
+    # Indice di database Valkey diverso dalla scuola: code Celery separate sullo stesso broker,
+    # con la stessa password master di macchina.
+    eduwisp_valkey_db: 1
+  roles:
+    - role: ansible-eduwisp
