@@ -78,3 +78,8 @@
   when:
     - eduwisp_crowdsec_enabled | default(false)
     - eduwisp_crowdsec_bouncer_local | default(false)
+  # Al primo avvio questo handler può scattare (flush delle regole nftables) prima che
+  # il pacchetto del bouncer sia installato: in quel caso il servizio non esiste ancora.
+  # Non deve interrompere il deploy; verrà riavviato correttamente dal flush successivo
+  # all'installazione. Come per auditd/worker/beat qui sopra.
+  failed_when: false
