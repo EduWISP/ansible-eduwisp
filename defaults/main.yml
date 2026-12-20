@@ -152,6 +152,11 @@ eduwisp_crowdsec_agent_name: "{{ inventory_hostname }}"
 eduwisp_crowdsec_agent_password: ""      # dal vault; stessa per tutti gli agenti, nome diverso
 eduwisp_crowdsec_register_agents: []     # sull'host LAPI: [{name: family.eduwisp.org}, ...] da registrare
 eduwisp_crowdsec_register_bouncers: []   # sull'host LAPI: [{name: proxy, key: "<chiave>"}]
+# Blocco al bordo con più LAPI (ADR-0037): ogni app server tiene la LAPI locale in enforce e
+# il proxy esegue un bouncer per ciascuna. Con true la LAPI ascolta anche sulla LAN (porta 8080)
+# e il firewall la apre SOLO agli indirizzi di eduwisp_proxy_addresses; la chiave del bouncer
+# di bordo va in eduwisp_crowdsec_register_bouncers (dal vault). Mai esposta su Internet.
+eduwisp_crowdsec_lapi_edge: false
 eduwisp_crowdsec_enforce: false          # false = simulazione globale (rileva ma non blocca davvero)
 eduwisp_crowdsec_bouncer_local: false    # true solo se un bouncer gira su questo stesso host (qui mai)
 

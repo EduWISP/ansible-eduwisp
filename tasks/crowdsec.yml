@@ -1,9 +1,10 @@
 ---
 # Difesa in profondità: CrowdSec distribuito (ADR-0025; test di penetrazione del 2026-12-10).
 # Il reverse proxy è stream/SNI (ADR-0030): il blocco efficace è al bordo, sul proxy, dove
-# l'IP sorgente è quello reale del client. Qui gli app server fanno solo RILEVAMENTO dai log
-# HTTP di nginx (IP reali via proxy_protocol) e mandano le decisioni alla LAPI centrale.
-# Il bouncer nftables è nel ruolo ansible-eduwisp-proxy. Opzionale e spento di default.
+# l'IP sorgente è quello reale del client. Gli app server RILEVANO dai log HTTP di nginx (IP
+# reali via proxy_protocol) con la propria LAPI locale in enforce; il proxy esegue un bouncer
+# per ogni LAPI (ADR-0037), che qui si apre al solo proxy con eduwisp_crowdsec_lapi_edge.
+# Il bouncer nftables di bordo è nel ruolo ansible-eduwisp-proxy. Opzionale e spento di default.
 
 - name: Chiave del repository CrowdSec
   ansible.builtin.get_url:
@@ -68,12 +69,28 @@
     and 'Nothing to install' not in eduwisp_crowdsec_wl.stdout
   notify: Riavvia crowdsec
 
-# --- Host che ospita la LAPI centrale ---------------------------------------
-- name: LAPI in ascolto sulla LAN di gestione
+# --- Host che ospita la LAPI --------------------------------------------------
+- name: LAPI aperta al bordo solo se è su questo host e c'è un proxy
+  ansible.builtin.assert:
+    that:
+      - eduwisp_crowdsec_is_lapi | bool
+      - eduwisp_proxy_addresses | length > 0
+      - eduwisp_crowdsec_register_bouncers | length > 0
+    fail_msg: >-
+      eduwisp_crowdsec_lapi_edge richiede la LAPI locale (eduwisp_crowdsec_is_lapi), gli
+      indirizzi del proxy (eduwisp_proxy_addresses) e la chiave del suo bouncer
+      (eduwisp_crowdsec_register_bouncers).
+    quiet: true
+  when: eduwisp_crowdsec_lapi_edge | bool
+
+# Con il bordo multi-LAPI la LAPI ascolta su tutte le interfacce: l'agente locale continua a
+# usare 127.0.0.1 (local_api_credentials.yaml invariato) e il firewall apre la porta 8080 solo
+# al proxy. Senza, resta sull'indirizzo indicato (di norma 127.0.0.1).
+- name: Indirizzo di ascolto della LAPI
   ansible.builtin.replace:
     path: /etc/crowdsec/config.yaml
     regexp: '(^\s*listen_uri:\s*).*$'
-    replace: '\g<1>{{ eduwisp_crowdsec_lapi_listen }}:8080'
+    replace: '\g<1>{{ "0.0.0.0" if eduwisp_crowdsec_lapi_edge | bool else eduwisp_crowdsec_lapi_listen }}:8080'
   when: eduwisp_crowdsec_is_lapi | bool
   notify: Riavvia crowdsec
 
@@ -106,11 +123,20 @@
   when: eduwisp_crowdsec_is_lapi | bool
   no_log: true
 
+# cscli non dice se lo stato era già quello: si legge prima, così CrowdSec non viene
+# riavviato a ogni esecuzione.
+- name: Stato attuale della simulazione globale
+  ansible.builtin.command: cscli simulation status
+  register: eduwisp_crowdsec_sim_stato
+  changed_when: false
+  when: eduwisp_crowdsec_is_lapi | bool
+
 - name: "Modalità di applicazione: simulazione globale finché eduwisp_crowdsec_enforce è falso"
   ansible.builtin.command: "cscli simulation {{ 'disable' if eduwisp_crowdsec_enforce | bool else 'enable' }} --global"
-  register: eduwisp_crowdsec_sim
-  changed_when: "'already' not in (eduwisp_crowdsec_sim.stdout + eduwisp_crowdsec_sim.stderr) | lower"
-  when: eduwisp_crowdsec_is_lapi | bool
+  changed_when: true
+  when:
+    - eduwisp_crowdsec_is_lapi | bool
+    - "('global simulation: enabled' in eduwisp_crowdsec_sim_stato.stdout) == (eduwisp_crowdsec_enforce | bool)"
   notify: Riavvia crowdsec
 
 # --- Agenti remoti (LAPI su un altro host) ----------------------------------

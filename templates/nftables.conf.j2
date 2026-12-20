@@ -1,6 +1,9 @@
 #!/usr/sbin/nft -f
 # {{ ansible_managed }} — firewall EduWISP
-flush ruleset
+# Non «flush ruleset»: cancellerebbe anche le tabelle di fail2ban e dell'eventuale bouncer
+# CrowdSec locale, vuote fino al loro riavvio. Si ricrea solo la tabella di questo file.
+table inet filter
+delete table inet filter
 
 table inet filter {
   set ssh_limitati_v4 { type ipv4_addr; flags dynamic, timeout; timeout 1m; }
@@ -36,6 +39,12 @@ table inet filter {
 {% for indirizzo in eduwisp_proxy_addresses %}
     {{ 'ip6' if ':' in indirizzo else 'ip' }} saddr {{ indirizzo }} tcp dport {{ eduwisp_proxy_port }} accept
 {% endfor %}
+{% if eduwisp_crowdsec_enabled | default(false) | bool and eduwisp_crowdsec_lapi_edge | default(false) | bool %}
+    # LAPI CrowdSec per il bouncer di bordo (ADR-0037): solo dal reverse proxy
+{% for indirizzo in eduwisp_proxy_addresses %}
+    {{ 'ip6' if ':' in indirizzo else 'ip' }} saddr {{ indirizzo }} tcp dport 8080 accept
+{% endfor %}
+{% endif %}
 
 {% if eduwisp_admin_only_ports %}
     # Solo dalle reti di amministrazione (ADR-0033)
