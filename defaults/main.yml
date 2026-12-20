@@ -220,6 +220,14 @@ eduwisp_smtp_port: 587
 eduwisp_smtp_user: ""
 eduwisp_smtp_password: ""               # dal vault
 eduwisp_smtp_from: "{{ eduwisp_smtp_user }}"
+
+# Registrazione dei genitori dal sito (ADR-0038): solo dove c'è il controllo familiare.
+# L'account si accende dopo la conferma dell'email e l'approvazione dal pannello /family.
+# Richiede l'SMTP qui sopra (per spedire i link), salvo il link a schermo.
+eduwisp_family_signup: false
+# Solo negli ambienti di prova (eduwisp_environment_notice non vuoto): il link di conferma
+# si mostra a schermo invece di spedirlo. Mai in produzione.
+eduwisp_family_signup_show_link: false
 eduwisp_monit_disk_limit: 80            # percentuale
 eduwisp_monit_memory_limit: 85
 eduwisp_report_time: "*-*-* 07:00:00"
