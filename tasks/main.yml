@@ -21,6 +21,20 @@
     fail_msg: eduwisp_admin_only_ports richiede eduwisp_admin_networks e non può contenere 22, 80, 443, la porta del proxy o quella SSH.
     quiet: true
 
+- name: Registrazione dei genitori solo con l'SMTP per spedire i link (ADR-0038)
+  ansible.builtin.assert:
+    that:
+      - not (eduwisp_family_signup | bool)
+        or (eduwisp_smtp_host | length > 0 and eduwisp_smtp_password | length > 0)
+        or (eduwisp_family_signup_show_link | bool)
+      # Il link a schermo salta la verifica dell'email: solo negli ambienti di prova.
+      - not (eduwisp_family_signup_show_link | bool) or eduwisp_environment_notice | length > 0
+    fail_msg: >-
+      eduwisp_family_signup richiede l'SMTP (eduwisp_smtp_host, eduwisp_smtp_password) per
+      spedire i link di conferma; eduwisp_family_signup_show_link è ammesso solo negli ambienti
+      di prova (eduwisp_environment_notice non vuoto).
+    quiet: true
+
 - ansible.builtin.import_tasks: base.yml
   tags: [base]
 - ansible.builtin.import_tasks: hardening.yml

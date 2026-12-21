@@ -122,6 +122,15 @@ upstream {{ eduwisp_service }}_app {
         access_log off;
 {{ proxy }}
     }
+{% if eduwisp_family_signup | default(false) | bool %}
+    # Registrazione dei genitori (ADR-0038): pagina pubblica, pochi tentativi. Nessun registro:
+    # il link di conferma contiene un token monouso.
+    location /registrati/ {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+        access_log off;
+{{ proxy }}
+    }
+{% endif %}
     # Tessere della mappa per l'app EduWISP Famiglia: le chiede il server, con cache, così
     # OpenStreetMap non vede i telefoni delle famiglie. Solo i livelli di zoom usati dall'app.
     location ~ "^/tiles/(1[0-8])/([0-9]{1,6})/([0-9]{1,6})\.png$" {
