@@ -198,4 +198,8 @@ EDUWISP_FAMILY_WEB_LISTS_DIR = {{ (eduwisp_home ~ '/filtro-web/liste') | to_json
 {% if eduwisp_family_web_lists_url | length > 0 %}
 EDUWISP_FAMILY_WEB_LISTS_URL = {{ eduwisp_family_web_lists_url | to_json }}
 {% endif %}
+{% if eduwisp_android_family_app_apk | length > 0 and eduwisp_android_family_app_signature_checksum | length > 0 %}
+# QR della prima accensione (ADR-0039): l'app del figlio scaricata da qui diventa device owner.
+EDUWISP_FAMILY_CHILD_APP = {{ {"download_url": "https://" ~ eduwisp_domains[0] ~ "/app/eduwisp-controllo-familiare.apk", "signature_checksum": eduwisp_android_family_app_signature_checksum} | to_json }}
+{% endif %}
 {% endif %}
