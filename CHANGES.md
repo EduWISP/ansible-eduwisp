@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Piattaforma **1.0.2**: eduwisp-family con i filtri web per età (ADR-0042). / *Platform 1.0.2: age-based web filters.*
+
 - **Filtri web per età** (ADR-0042): sulle istanze con il controllo familiare il server scarica le liste UT1 alla prima installazione e poi una volta alla settimana (celery), in `filtro-web/liste`. Senza internet il ruolo non si ferma. Si spegne con `eduwisp_family_web_filter: false`; la fonte si cambia con `eduwisp_family_web_lists_url`. / *Age-based web filters: weekly UT1 list download on family instances.*
 
 - Certificati (ADR-0030): la chiave di deposito del primario finiva in `authorized_keys` con `from=\"…\"` (barre comprese) e SSH scartava la riga, quindi il certificato non arrivava. / *ACME deploy key options were written with literal backslashes and ignored by SSH.*
