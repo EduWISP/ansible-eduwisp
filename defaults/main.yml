@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "1.0.0"
+eduwisp_platform_release: "1.0.1"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -241,6 +241,12 @@ eduwisp_family_signup: false
 # Solo negli ambienti di prova (eduwisp_environment_notice non vuoto): il link di conferma
 # si mostra a schermo invece di spedirlo. Mai in produzione.
 eduwisp_family_signup_show_link: false
+# Blocco dell'account dopo tante password sbagliate di seguito (ADR-0040): l'account si
+# sblocca scegliendo una nuova password dal link ricevuto per email. 0 = spento. Acceso dove
+# c'è il controllo familiare (chi prova la password del genitore può essere il figlio).
+# Senza SMTP resta spento: il link non partirebbe. Serve un rilascio con
+# eduwisp_platform_login_lock (dalla 1.0.1).
+eduwisp_login_lock_attempts: "{{ 5 if (eduwisp_family | default(false) | bool and eduwisp_smtp_host | length > 0) else 0 }}"
 eduwisp_monit_disk_limit: 80            # percentuale
 eduwisp_monit_memory_limit: 85
 eduwisp_report_time: "*-*-* 07:00:00"
