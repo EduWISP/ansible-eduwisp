@@ -9,7 +9,7 @@ export BORG_PASSCOMMAND="cat {{ eduwisp_etc }}/borg_passphrase"
 export BORG_RSH="ssh -i /root/.ssh/eduwisp_backup -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
 export BORG_RELOCATED_REPO_ACCESS_IS_OK=no
 export BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=no
-LAVORO=/var/backups/eduwisp/dump
+LAVORO={{ eduwisp_backup_work_dir | quote }}
 
 case "${1:-create}" in
   init)
@@ -28,7 +28,7 @@ case "${1:-create}" in
     runuser -u postgres -- pg_dump --format=custom --no-owner {{ db | quote }} > "$LAVORO/{{ db }}.dump"
 {% endfor %}
     borg create --stats --compression zstd,6 --exclude-caches \
-      "::{hostname}-{now:%Y-%m-%dT%H:%M}" "$LAVORO" {{ eduwisp_backup_paths | map('quote') | join(' ') }}
+      "::{hostname}-{now:%Y-%m-%dT%H:%M:%S}" "$LAVORO" {{ eduwisp_backup_paths | map('quote') | join(' ') }}
     borg prune --list --glob-archives '{hostname}-*' \
       --keep-daily {{ eduwisp_backup_keep_daily }} \
       --keep-weekly {{ eduwisp_backup_keep_weekly }} \

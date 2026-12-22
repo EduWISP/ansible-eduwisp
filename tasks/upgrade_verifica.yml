@@ -48,5 +48,5 @@
 
 - name: Servizi attivi
   ansible.builtin.command: "systemctl is-active {{ item }}"
-  loop: [eduwisp, eduwisp-worker, eduwisp-beat]
+  loop: ["{{ eduwisp_service }}", "{{ eduwisp_worker_service }}", "{{ eduwisp_beat_service }}"]
   changed_when: false
