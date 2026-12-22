@@ -9,7 +9,7 @@ export BORG_PASSCOMMAND="cat {{ eduwisp_etc }}/borg_passphrase"
 export BORG_RSH="ssh -i /root/.ssh/eduwisp_backup -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
 export BORG_RELOCATED_REPO_ACCESS_IS_OK=no
 export BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=no
-LAVORO=/var/backups/eduwisp/dump
+LAVORO={{ eduwisp_backup_work_dir | quote }}
 
 case "${1:-create}" in
   init)

@@ -3,7 +3,7 @@
 ---
 - name: Servizi attivi prima di iniziare
   ansible.builtin.command: "systemctl is-active {{ item }}"
-  loop: [postgresql, valkey-server, eduwisp, eduwisp-worker, eduwisp-beat, nginx]
+  loop: ["postgresql", "valkey-server", "{{ eduwisp_service }}", "{{ eduwisp_worker_service }}", "{{ eduwisp_beat_service }}", "nginx"]
   changed_when: false
 
 - name: Spazio libero

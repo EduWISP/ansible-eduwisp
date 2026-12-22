@@ -33,24 +33,9 @@
     group: "{{ eduwisp_user }}"
     mode: "0640"
 
-# Password SMTP per le email dell'applicazione (per esempio i link di conferma della
-# registrazione dei genitori, ADR-0038): in un file come la chiave segreta, mai in settings.py.
+# Password SMTP dell'applicazione: in un file a parte perché serve anche all'aggiornamento.
 - name: Password SMTP dell'applicazione
-  ansible.builtin.copy:
-    dest: "{{ eduwisp_etc }}/smtp_password"
-    content: "{{ eduwisp_smtp_password }}\n"
-    owner: root
-    group: "{{ eduwisp_user }}"
-    mode: "0640"
-  no_log: true
-  when: eduwisp_smtp_host | length > 0 and eduwisp_smtp_password | length > 0
-  notify: Riavvia eduwisp
-
-- name: Nessuna password SMTP se l'SMTP non è configurato
-  ansible.builtin.file:
-    path: "{{ eduwisp_etc }}/smtp_password"
-    state: absent
-  when: not (eduwisp_smtp_host | length > 0 and eduwisp_smtp_password | length > 0)
+  ansible.builtin.include_tasks: smtp_password.yml
 
 # Valkey: un solo broker per macchina. La password è un segreto master unico (root), di cui
 # ogni istanza tiene una copia leggibile dal proprio utente. Così in all-in-one scuola e

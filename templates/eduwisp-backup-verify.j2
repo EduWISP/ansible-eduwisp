@@ -8,7 +8,8 @@ export BORG_REPO={{ eduwisp_backup_repo | quote }}
 export BORG_PASSCOMMAND="cat {{ eduwisp_etc }}/borg_passphrase"
 export BORG_RSH="ssh -i /root/.ssh/eduwisp_backup -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
 PROVA=eduwisp_prova_ripristino
-CARTELLA=$(mktemp -d /var/backups/eduwisp/verifica.XXXXXX)
+# Estrae i dump (in chiaro) accanto alla cartella di lavoro, nella parte cifrata dell'istanza.
+CARTELLA=$(mktemp -d {{ (eduwisp_backup_work_dir | dirname) | quote }}/verifica.XXXXXX)
 pulizia() { runuser -u postgres -- dropdb --if-exists "$PROVA" || true; rm -rf "$CARTELLA"; }
 trap pulizia EXIT
 
@@ -19,13 +20,14 @@ ULTIMO=$(borg list --short --last 1)
 [ -n "$ULTIMO" ] || { echo "ERRORE: nessun backup nell'archivio" >&2; exit 1; }
 echo "== ripristino di $ULTIMO"
 cd "$CARTELLA"
-borg extract "::$ULTIMO" var/backups/eduwisp/dump
+borg extract "::$ULTIMO" {{ eduwisp_backup_work_dir | regex_replace('^/', '') | quote }}
 
+{% for db in eduwisp_backup_databases %}
 runuser -u postgres -- dropdb --if-exists "$PROVA"
 runuser -u postgres -- createdb "$PROVA"
 # Il file resta leggibile solo da root: pg_restore lo riceve dallo standard input.
-runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$PROVA" < "$CARTELLA/var/backups/eduwisp/dump/{{ eduwisp_db_name }}.dump"
-
+runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$PROVA" < "$CARTELLA"{{ (eduwisp_backup_work_dir ~ '/' ~ db ~ '.dump') | quote }}
 MIGRAZIONI=$(runuser -u postgres -- psql -tA -d "$PROVA" -c "SELECT count(*) FROM django_migrations")
-[ "$MIGRAZIONI" -gt 0 ] || { echo "ERRORE: database ripristinato vuoto" >&2; exit 1; }
-echo "ripristino riuscito: $ULTIMO ($MIGRAZIONI migrazioni)"
+[ "$MIGRAZIONI" -gt 0 ] || { echo "ERRORE: database {{ db }} ripristinato vuoto" >&2; exit 1; }
+echo "ripristino riuscito: $ULTIMO, database {{ db }} ($MIGRAZIONI migrazioni)"
+{% endfor %}
