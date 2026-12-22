@@ -131,6 +131,13 @@ upstream {{ eduwisp_service }}_app {
 {{ proxy }}
     }
 {% endif %}
+    # Nuova password dopo il blocco dell'account (ADR-0040): pochi tentativi e nessun registro,
+    # il link contiene un token monouso.
+    location /password/nuova/ {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+        access_log off;
+{{ proxy }}
+    }
     # Tessere della mappa per l'app EduWISP Famiglia: le chiede il server, con cache, così
     # OpenStreetMap non vede i telefoni delle famiglie. Solo i livelli di zoom usati dall'app.
     location ~ "^/tiles/(1[0-8])/([0-9]{1,6})/([0-9]{1,6})\.png$" {

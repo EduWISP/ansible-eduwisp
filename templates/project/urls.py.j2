@@ -47,6 +47,10 @@ urlpatterns = [
     path("", include("eduwisp_family.urls_accesso")),
 {% endif %}
 {% endif %}
+{% if eduwisp_platform_login_lock | default(false) and eduwisp_login_lock_attempts | int > 0 %}
+    # Nuova password dopo il blocco dell'account (ADR-0040).
+    path("", include("eduwisp_users.urls")),
+{% endif %}
 {% if eduwisp_portal %}
     path("", include("eduwisp_portal.urls")),
 {% endif %}

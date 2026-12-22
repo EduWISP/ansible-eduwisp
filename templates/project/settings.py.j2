@@ -178,6 +178,11 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 {% if eduwisp_alert_email | length > 0 %}
 ADMINS = [("Amministrazione", {{ eduwisp_alert_email | to_json }})]
 {% endif %}
+{% if eduwisp_platform_login_lock | default(false) and eduwisp_login_lock_attempts | int > 0 %}
+# Blocco dell'account dopo troppe password sbagliate (ADR-0040).
+AUTHENTICATION_BACKENDS = ["eduwisp_users.blocco.Backend"]
+EDUWISP_LOGIN_LOCK_ATTEMPTS = {{ eduwisp_login_lock_attempts | int }}
+{% endif %}
 {% if eduwisp_family %}
 # Registrazione dei genitori dal sito (ADR-0038).
 EDUWISP_FAMILY_SIGNUP = {{ eduwisp_family_signup | bool | ternary('True', 'False') }}
