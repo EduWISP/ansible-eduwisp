@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Certificati (ADR-0030): la chiave di deposito del primario finiva in `authorized_keys` con `from=\"…\"` (barre comprese) e SSH scartava la riga, quindi il certificato non arrivava. / *ACME deploy key options were written with literal backslashes and ignored by SSH.*
+
 - L'amministratore EduWISP si può creare anche dall'**impronta Django** della password (`pbkdf2_sha256$…`) invece che dalla password in chiaro: serve all'installazione automatica della ISO (ADR-0041), le cui risposte non contengono password. / *The EduWISP admin can be created from a Django password hash, for the ISO's unattended install (ADR-0041).*
 
 - Rilascio `1.0.1` della piattaforma: **blocco dell'account dopo troppe password sbagliate** (ADR-0040, `eduwisp-users`). Con `eduwisp_login_lock_attempts` (5 dove c'è il controllo familiare e l'SMTP, altrimenti 0) l'account si blocca finché il titolare non sceglie una nuova password dal link per email; `settings.py` usa il backend `eduwisp_users.blocco.Backend` e `urls.py` monta `password/nuova/` solo con un rilascio che lo prevede (`eduwisp_platform_login_lock`). nginx limita le richieste su `/password/nuova/` e non le registra. Default `eduwisp_platform_release` portato a `1.0.1`. / *Platform release 1.0.1: account lock after too many wrong passwords (ADR-0040), unlocked from an emailed link; default release set to 1.0.1.*

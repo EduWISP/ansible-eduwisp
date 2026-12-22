@@ -17,7 +17,9 @@
   ansible.posix.authorized_key:
     user: root
     key: "{{ eduwisp_acme_deploy_key }}"
-    key_options: '{{ ("from=\"" + eduwisp_acme_deploy_from + "\",restrict") if eduwisp_acme_deploy_from else "restrict" }}'
+    # Niente \" dentro la stringa: finivano scritti così in authorized_keys e SSH scartava la riga.
+    key_options: >-
+      {{ ('from="' ~ eduwisp_acme_deploy_from ~ '",restrict') if eduwisp_acme_deploy_from else 'restrict' }}
     exclusive: false
     state: present
   when: eduwisp_acme_deploy_key | length > 0
