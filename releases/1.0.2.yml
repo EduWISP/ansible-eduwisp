@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 1.0.2 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
+# 1.0.1 aggiunge i filtri web per età (ADR-0042, eduwisp-family). Ogni modulo è fissato a un
+# commit preciso (ADR-0010, ADR-0016). Il blocco dopo password sbagliate resta (ADR-0040).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+# Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
+eduwisp_platform_login_lock: true
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: 00a097bade20b482a755b7cd1fcff81ef65a054f }
+  - { name: eduwisp-users, version: c4ec3441ae89b2787d9500fdef18635e841822e3 }
+  - { name: eduwisp-audit, version: f7ab3990bf8f831bca4120a5519289ed11333e65 }
+  - { name: eduwisp-school, version: cb7df9df73adb053d325dccd1f5592b530cfa978 }
+  - { name: eduwisp-devices, version: f8de657abec5083e0ae977bf7b92b348e9b99b44 }
+  - { name: eduwisp-apps, version: c5c04d91a37675c2119473e7785b615ce5e81375 }
+  - { name: eduwisp-portal, version: 30343b88a58087af721cce68f6155c3977ca572b }
+  - { name: eduwisp-api, version: 971033e760b546fc1e49a56694eb8fd13fad5c6d }
+  - { name: eduwisp-family, version: 0d10fa54c312ab2645e4ac0eb7d1151beb3459f5 }
