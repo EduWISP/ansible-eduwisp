@@ -37,14 +37,23 @@
           root: {{ eduwisp_alert_email }}
           default: {{ eduwisp_alert_email }}
 
-    - name: Configurazione di Monit
+    - name: Configurazione di Monit comune (posta, sistema, servizi di sistema)
       ansible.builtin.template:
         src: monit-eduwisp.j2
-        dest: /etc/monit/conf.d/{{ eduwisp_service }}
+        dest: /etc/monit/conf.d/eduwisp-sistema
         owner: root
         group: root
         mode: "0600"
       no_log: true
+      notify: Ricarica monit
+
+    - name: Configurazione di Monit dell'istanza (servizi e sito)
+      ansible.builtin.template:
+        src: monit-istanza.j2
+        dest: /etc/monit/conf.d/{{ eduwisp_service }}
+        owner: root
+        group: root
+        mode: "0600"
       notify: Ricarica monit
 
     - name: Monit attivo
