@@ -20,6 +20,17 @@ def family_controlli():
     call_command("family_controlli")
 
 
+{% if eduwisp_family_web_filter | bool %}
+@app.task(name="eduwisp.family_liste_web")
+def family_liste_web():
+    """Filtri web per età (ADR-0042): scarica le liste UT1 e le prepara per i dispositivi."""
+    from django.core.management import call_command
+
+    call_command("family_liste_web")
+
+
+{% endif %}
+
 {% if eduwisp_demo_data | bool %}
 @app.task(name="eduwisp.demo_telefono_vivo")
 def demo_telefono_vivo():

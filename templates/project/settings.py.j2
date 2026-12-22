@@ -150,6 +150,10 @@ CELERY_BEAT_SCHEDULE = {
 {% if eduwisp_family %}
     # Telefoni dei figli che non comunicano, uso vecchio e codici scaduti (ADR-0024).
     "family-controlli": {"task": "eduwisp.family_controlli", "schedule": 600.0},
+{% if eduwisp_family_web_filter | bool %}
+    # Liste del filtro web (ADR-0042), una volta alla settimana.
+    "family-liste-web": {"task": "eduwisp.family_liste_web", "schedule": 604800.0},
+{% endif %}
 {% if eduwisp_demo_data | bool %}
     # Solo demo: il telefono di esempio dell'utente «demo» resta attivo.
     "demo-telefono-vivo": {"task": "eduwisp.demo_telefono_vivo", "schedule": 300.0},
@@ -189,4 +193,9 @@ EDUWISP_FAMILY_SIGNUP = {{ eduwisp_family_signup | bool | ternary('True', 'False
 EDUWISP_FAMILY_SIGNUP_SHOW_LINK = {{ eduwisp_family_signup_show_link | bool | ternary('True', 'False') }}
 # Indice locale degli indirizzi (OpenStreetMap, ODbL): vuoto = posizione senza indirizzo.
 EDUWISP_FAMILY_INDIRIZZI = {{ ((eduwisp_home ~ '/indirizzi/indirizzi.sqlite') if eduwisp_indirizzi | default(false) | bool else '') | to_json }}
+# Filtri web per età (ADR-0042): liste preparate per i dispositivi dei figli.
+EDUWISP_FAMILY_WEB_LISTS_DIR = {{ (eduwisp_home ~ '/filtro-web/liste') | to_json }}
+{% if eduwisp_family_web_lists_url | length > 0 %}
+EDUWISP_FAMILY_WEB_LISTS_URL = {{ eduwisp_family_web_lists_url | to_json }}
+{% endif %}
 {% endif %}

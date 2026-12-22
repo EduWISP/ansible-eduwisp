@@ -56,6 +56,33 @@
   register: eduwisp_migrate
   changed_when: "'No migrations to apply' not in eduwisp_migrate.stdout"
 
+- name: Filtri web per età (ADR-0042)
+  when: eduwisp_family and eduwisp_family_web_filter | bool
+  block:
+    - name: Cartella delle liste
+      ansible.builtin.file:
+        path: "{{ eduwisp_home }}/filtro-web"
+        state: directory
+        owner: "{{ eduwisp_user }}"
+        group: "{{ eduwisp_user }}"
+        mode: "0750"
+
+    - name: Prime liste (poi una volta alla settimana)
+      become: true
+      become_user: "{{ eduwisp_user }}"
+      ansible.builtin.command: "{{ eduwisp_home }}/venv/bin/python manage.py family_liste_web"
+      args:
+        chdir: "{{ eduwisp_home }}/project"
+        creates: "{{ eduwisp_home }}/filtro-web/liste/indice.json"
+      register: eduwisp_liste_web
+      # Senza internet il resto funziona: il filtro parte quando le liste arrivano.
+      failed_when: false
+
+    - name: Liste non scaricate
+      when: eduwisp_liste_web.rc is defined and eduwisp_liste_web.rc != 0
+      ansible.builtin.debug:
+        msg: "Liste del filtro web non scaricate: riprova più tardi (celery lo rifà ogni settimana)."
+
 - name: File statici
   ansible.builtin.command: "{{ eduwisp_home }}/venv/bin/python manage.py collectstatic --noinput"
   args:
