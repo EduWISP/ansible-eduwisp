@@ -95,6 +95,11 @@ eduwisp_school_instance_separate: false
 # strumenti/costruisci_indirizzi.py): percorso del file SQLite sulla macchina da cui si lancia
 # Ansible. Le coordinate non escono dal server: niente servizi esterni. Vuoto = niente indirizzo.
 eduwisp_family_indirizzi_file: ""
+# Filtri web per età (ADR-0042): il server scarica una volta alla settimana le liste per
+# categoria (Università di Tolosa, UT1, CC BY-SA 4.0, circa 30 MB) e le prepara per i
+# dispositivi dei figli. Serve l'accesso a internet in uscita. Vuoto = fonte predefinita (UT1).
+eduwisp_family_web_filter: true
+eduwisp_family_web_lists_url: ""
 
 # Mappa dell'app EduWISP Famiglia (controllo familiare): il server fa da proxy con cache alle
 # tessere. OpenStreetMap chiede un User-Agent che identifichi il progetto e un uso moderato
