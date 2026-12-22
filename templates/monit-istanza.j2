@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+# Servizi e sito dell'istanza {{ eduwisp_instance }}: i nomi dei servizi seguono l'istanza
+# (eduwisp, school, family…), quindi ogni istanza ha il suo file.
+{% for servizio in [eduwisp_service, eduwisp_service ~ '-worker', eduwisp_service ~ '-beat'] %}
+check program servizio-{{ servizio }} with path "/usr/bin/systemctl is-active --quiet {{ servizio }}"
+    if status != 0 for 2 cycles then alert
+{% endfor %}
+
+check host sito-{{ eduwisp_domains[0] }} with address {{ eduwisp_domains[0] }}
+    if failed port 443 protocol https request "{{ '/health/' if eduwisp_health else ('/school/login/' if ((eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true))) else '/family/login/') }}" status = 200
+       and certificate valid > 15 days for 2 cycles then alert

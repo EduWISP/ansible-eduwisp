@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- **Monit per istanza:** la parte comune (posta, sistema, servizi di sistema) va in `/etc/monit/conf.d/eduwisp-sistema`, servizi e sito di ogni istanza in `/etc/monit/conf.d/<istanza>`. Prima i nomi `eduwisp`, `eduwisp-worker` ed `eduwisp-beat` erano fissi: sui server della ISO (`school`, `family`) Monit li dava sempre guasti, e la seconda istanza della demo non era sorvegliata. Applicato a demo e family. / *Per-instance Monit configuration.*
+
 - `eduwisp_android_family_app_signature_checksum`: con l'APK dell'app del figlio pubblicato, abilita il QR della prima accensione nell'app Genitore (ADR-0039, `EDUWISP_FAMILY_CHILD_APP`). / *Enables the device-owner provisioning QR.*
 
 - Piattaforma **1.0.2**: eduwisp-family con i filtri web per età (ADR-0042). / *Platform 1.0.2: age-based web filters.*
