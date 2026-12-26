@@ -66,6 +66,9 @@ Gli altri segreti (chiave di Django, password di Valkey, passphrase di Borg) ven
 1. Imposta `eduwisp_backup_repo: "ssh://borg@<server-di-backup>:<porta>/srv/borg/repos/<nome-del-server>"` e applica il ruolo: crea la chiave `/root/.ssh/eduwisp_backup` (l'inizializzazione dell'archivio fallisce finché il server di backup non la conosce).
 2. Copia `/root/.ssh/eduwisp_backup.pub` in `eduwisp_bk_clients` di [`ansible-eduwisp-backup`](https://github.com/EduWISP/ansible-eduwisp-backup) e applica quel ruolo.
 3. Applica di nuovo questo ruolo: crea l'archivio cifrato. Esporta subito chiave (`borg key export --paper`) e passphrase.
+4. Metti la passphrase nel vault e passala al ruolo con `eduwisp_backup_passphrase: "{{ vault_borg_passphrase }}"`. Se il server viene reinstallato, il ruolo riscrive quella passphrase invece di generarne una nuova, e l'archivio con i backup vecchi resta leggibile.
+
+*If the server is reinstalled, set `eduwisp_backup_passphrase` from your vault: the role writes it back instead of generating a new one, so the existing remote archive stays readable.*
 
 ## Registrazione dei tablet con il QR code / Tablet enrollment
 

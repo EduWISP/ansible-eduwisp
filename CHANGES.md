@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Backup: nuova variabile `eduwisp_backup_passphrase`. Se impostata dal vault, il ruolo scrive quella passphrase invece di generarne una nuova: dopo una reinstallazione l'archivio remoto resta leggibile senza passi a mano. / *New `eduwisp_backup_passphrase`: after a reinstall the existing remote archive stays readable.*
+
 - Piattaforma **1.0.3**: eduwisp-family con i dati per il QR della prima accensione (ADR-0039) e i siti di aiuto mai bloccati dal filtro web. / *Platform 1.0.3: first-boot QR data and help sites never blocked.*
 
 - **Monit per istanza:** la parte comune (posta, sistema, servizi di sistema) va in `/etc/monit/conf.d/eduwisp-sistema`, servizi e sito di ogni istanza in `/etc/monit/conf.d/<istanza>`. Prima i nomi `eduwisp`, `eduwisp-worker` ed `eduwisp-beat` erano fissi: sui server della ISO (`school`, `family`) Monit li dava sempre guasti, e la seconda istanza della demo non era sorvegliata. Applicato a demo e family. / *Per-instance Monit configuration.*

@@ -215,6 +215,10 @@ eduwisp_backup_enabled: true
 # "ssh://borg@backup.example.org:22/./eduwisp". Va tenuto FUORI dal server:
 # un archivio locale protegge solo da errori, non da guasti del disco o attacchi.
 eduwisp_backup_repo: /var/backups/eduwisp/borg
+# Passphrase dell'archivio. Vuota: la genera il server la prima volta (va poi copiata nel vault).
+# Impostata (dal vault): il server usa sempre questa, così dopo una reinstallazione l'archivio
+# remoto con i backup vecchi resta leggibile. Non metterla mai in chiaro nell'inventario.
+eduwisp_backup_passphrase: ""
 eduwisp_backup_time: "*-*-* 02:30:00"
 eduwisp_backup_verify_time: "*-*-01 04:30:00"
 eduwisp_backup_keep_daily: 7
