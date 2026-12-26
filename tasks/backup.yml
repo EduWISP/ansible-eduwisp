@@ -15,12 +15,24 @@
     mode: "0700"
   loop: ["/var/backups/eduwisp", "{{ eduwisp_backup_work_dir | dirname }}"]
 
+- name: Passphrase dell'archivio dal vault (archivio già esistente, server reinstallato)
+  ansible.builtin.copy:
+    content: "{{ eduwisp_backup_passphrase }}\n"
+    dest: "{{ eduwisp_etc }}/borg_passphrase"
+    owner: root
+    group: root
+    mode: "0600"
+    backup: false
+  no_log: true
+  when: eduwisp_backup_passphrase | length > 0
+
 - name: Passphrase dell'archivio (generata una sola volta sul server)
   ansible.builtin.shell: |
     umask 077
     python3 -c 'import secrets; print(secrets.token_urlsafe(48))' > {{ eduwisp_etc }}/borg_passphrase
   args:
     creates: "{{ eduwisp_etc }}/borg_passphrase"
+  when: eduwisp_backup_passphrase | length == 0
 
 - name: Permessi della passphrase
   ansible.builtin.file:
