@@ -109,6 +109,17 @@
       ansible.builtin.apt:
         name: aide
         state: present
+    - name: AIDE usa impronte SHA-512
+      ansible.builtin.lineinfile:
+        path: /etc/aide/aide.conf
+        regexp: '^Checksums\s*='
+        line: Checksums = sha512
+      register: eduwisp_aide_hash
+    - name: Toglie il database di AIDE fatto con le impronte di prima
+      ansible.builtin.file:
+        path: /var/lib/aide/aide.db
+        state: absent
+      when: eduwisp_aide_hash.changed
     - name: Database iniziale di AIDE
       ansible.builtin.command: aideinit -y -f
       args:

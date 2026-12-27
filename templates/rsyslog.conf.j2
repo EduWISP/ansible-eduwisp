@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+# rsyslog di EduWISP: copia i log di sicurezza (accessi, kernel) sul server
+# {{ eduwisp_remote_log_host }}, cifrati con TLS. Qui non scrive nessun file: i log
+# locali restano solo nel journal, che sta nella partizione cifrata.
+module(load="imuxsock")
+module(load="imklog")
+
+$WorkDirectory /var/spool/rsyslog
+$DefaultNetstreamDriver gtls
+$ActionSendStreamDriverMode 1
+$ActionSendStreamDriverAuthMode anon
+# Se il server non risponde, i messaggi aspettano in coda (anche su disco) e ripartono dopo.
+$ActionQueueType LinkedList
+$ActionQueueFileName eduwisp-remoto
+$ActionQueueMaxDiskSpace 100m
+$ActionQueueSaveOnShutdown on
+$ActionResumeRetryCount -1
+auth,authpriv.*;kern.* @@{{ eduwisp_remote_log_host }}:{{ eduwisp_remote_log_port }}
