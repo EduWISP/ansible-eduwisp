@@ -37,7 +37,65 @@
     path: /etc/login.defs
     regexp: '^#?\s*{{ item.key }}\s'
     line: "{{ item.key }} {{ item.value }}"
-  loop: "{{ {'YESCRYPT_COST_FACTOR': '8'} | dict2items }}"
+  loop: "{{ {'YESCRYPT_COST_FACTOR': '8', 'SHA_CRYPT_MIN_ROUNDS': '65536', 'SHA_CRYPT_MAX_ROUNDS': '131072'} | dict2items }}"
+
+- name: Permessi più stretti su cron e configurazione SSH
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/crontab, mode: "0600" }
+    - { path: /etc/ssh/sshd_config, mode: "0600" }
+    - { path: /etc/cron.d, mode: "0700" }
+    - { path: /etc/cron.hourly, mode: "0700" }
+    - { path: /etc/cron.daily, mode: "0700" }
+    - { path: /etc/cron.weekly, mode: "0700" }
+    - { path: /etc/cron.monthly, mode: "0700" }
+
+- name: Cartella di PostgreSQL presente?
+  ansible.builtin.stat:
+    path: /var/lib/postgresql
+  register: eduwisp_pg_home
+
+- name: Cartella di PostgreSQL non leggibile dagli altri utenti
+  ansible.builtin.file:
+    path: /var/lib/postgresql
+    mode: "0750"
+  when: eduwisp_pg_home.stat.isdir | default(false)
+
+- name: Controllo settimanale dei pacchetti installati (debsums)
+  ansible.builtin.lineinfile:
+    path: /etc/default/debsums
+    regexp: '^CRON_CHECK='
+    line: CRON_CHECK=weekly
+  when: "'debsums' in eduwisp_hardening_packages"
+
+- name: Ricerca di rootkit (rkhunter), senza falsi allarmi dopo gli aggiornamenti
+  ansible.builtin.lineinfile:
+    path: /etc/default/rkhunter
+    regexp: '^{{ item.key }}='
+    line: '{{ item.key }}="{{ item.value }}"'
+  loop: "{{ {'CRON_DAILY_RUN': 'true', 'CRON_DB_UPDATE': 'true', 'APT_AUTOGEN': 'true', 'REPORT_EMAIL': 'root'} | dict2items }}"
+  when: "'rkhunter' in eduwisp_hardening_packages"
+
+- name: Base di riferimento di rkhunter
+  ansible.builtin.command: rkhunter --propupd --nocolors
+  args:
+    creates: /var/lib/rkhunter/db/rkhunter.dat
+  when: "'rkhunter' in eduwisp_hardening_packages"
+
+- name: Configurazione locale di fail2ban (non viene sovrascritta dagli aggiornamenti)
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.local
+    mode: "0644"
+    force: false
+    content: |
+      # Le impostazioni di EduWISP sono in jail.d/eduwisp.local.
+      [DEFAULT]
+
+- name: Log di sicurezza anche su un altro server
+  ansible.builtin.include_tasks: log_remoti.yml
+  when: eduwisp_remote_log_host | length > 0
 
 - name: Avviso legale all'accesso
   ansible.builtin.lineinfile:

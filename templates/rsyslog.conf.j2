@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+# rsyslog di EduWISP: copia i log di sicurezza (accessi, kernel) su
+# {{ eduwisp_remote_log_host }} con TLS verificato in entrambe le direzioni:
+# questa macchina accetta solo il certificato con l'impronta attesa, e il
+# ricevitore accetta solo le impronte delle macchine che conosce.
+# Qui non scrive nessun file: i log locali restano nel journal (partizione cifrata).
+global(
+  DefaultNetstreamDriver="gtls"
+  DefaultNetstreamDriverCAFile="/etc/rsyslog-eduwisp/certificato.pem"
+  DefaultNetstreamDriverCertFile="/etc/rsyslog-eduwisp/certificato.pem"
+  DefaultNetstreamDriverKeyFile="/etc/rsyslog-eduwisp/chiave.pem"
+  WorkDirectory="/var/spool/rsyslog"
+)
+module(load="imuxsock")
+module(load="imklog")
+
+auth,authpriv.*;kern.* action(
+  type="omfwd" target="{{ eduwisp_remote_log_host }}" port="{{ eduwisp_remote_log_port }}" protocol="tcp"
+  StreamDriver="gtls" StreamDriverMode="1"
+  StreamDriverAuthMode="x509/fingerprint"
+  StreamDriverPermittedPeers="{{ eduwisp_remote_log_fingerprint }}"
+  queue.type="LinkedList" queue.filename="eduwisp-remoto" queue.maxDiskSpace="100m"
+  queue.saveOnShutdown="on" action.resumeRetryCount="-1"
+)

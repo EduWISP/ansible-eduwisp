@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Certificato di questa macchina per mandare i log: il server che li riceve
+# accetta solo le impronte che conosce, e questa macchina accetta solo la sua.
+- name: rsyslog con TLS
+  ansible.builtin.apt:
+    name: [rsyslog, rsyslog-gnutls]
+    state: present
+
+- name: Cartella del certificato dei log
+  ansible.builtin.file:
+    path: /etc/rsyslog-eduwisp
+    state: directory
+    mode: "0700"
+
+- name: Certificato TLS per i log (autofirmato, 10 anni)
+  ansible.builtin.command: >-
+    openssl req -x509 -newkey ed25519 -nodes -days 3650
+    -subj "/CN={{ inventory_hostname }}"
+    -keyout /etc/rsyslog-eduwisp/chiave.pem -out /etc/rsyslog-eduwisp/certificato.pem
+  args:
+    creates: /etc/rsyslog-eduwisp/certificato.pem
+
+- name: Chiave leggibile solo da root
+  ansible.builtin.file:
+    path: /etc/rsyslog-eduwisp/chiave.pem
+    mode: "0600"
+
+- name: Impronta del certificato
+  ansible.builtin.command: openssl x509 -in /etc/rsyslog-eduwisp/certificato.pem -noout -fingerprint -sha256
+  register: eduwisp_log_impronta
+  changed_when: false
+  check_mode: false
+
+- name: Impronta pronta per chi riceve i log
+  ansible.builtin.set_fact:
+    eduwisp_remote_log_own_fingerprint: "SHA256:{{ eduwisp_log_impronta.stdout.split('=')[1] | upper }}"

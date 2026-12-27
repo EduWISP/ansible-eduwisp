@@ -186,7 +186,15 @@ eduwisp_aide_enabled: true
 eduwisp_kernel_modules_disabled: [dccp, rds, sctp, tipc, firewire-core, firewire-ohci, firewire-sbp2]
 # Pacchetti di controllo: debsums (integrità dei pacchetti), apt-show-versions,
 # libpam-tmpdir (cartella temporanea privata per ogni utente), acct (contabilità dei processi).
-eduwisp_hardening_packages: [debsums, apt-show-versions, libpam-tmpdir, acct, sysstat]
+eduwisp_hardening_packages: [debsums, apt-show-versions, libpam-tmpdir, acct, sysstat, libpam-passwdqc, rkhunter]
+# Log di sicurezza (auth, authpriv, kern) copiati anche su un altro server, cifrati con TLS:
+# chi entra in questo server non può cancellare le proprie tracce. Vuoto = spento.
+# TLS verificato in entrambe le direzioni con le impronte dei certificati.
+# Il server che li riceve è quello di backup (ansible-eduwisp-backup, eduwisp_bk_log_*).
+eduwisp_remote_log_host: ""
+eduwisp_remote_log_port: 6514
+# Impronta SHA-256 del certificato del ricevitore (SHA256:AA:BB:...): obbligatoria.
+eduwisp_remote_log_fingerprint: ""
 # Avviso legale all'accesso, in italiano e in inglese.
 eduwisp_legal_banner: >-
   Accesso consentito solo alle persone autorizzate: gli accessi sono registrati e controllati.
@@ -217,6 +225,7 @@ eduwisp_sysctl:
   net.ipv4.conf.all.accept_source_route: 0
   net.ipv4.conf.all.log_martians: 1
   net.ipv4.conf.default.log_martians: 1
+  dev.tty.ldisc_autoload: 0
   net.ipv4.icmp_echo_ignore_broadcasts: 1
   net.ipv4.icmp_ignore_bogus_error_responses: 1
   net.ipv6.conf.all.accept_redirects: 0

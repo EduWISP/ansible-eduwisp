@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rafforzamento oltre Lynis 80 (85 su demo e family): password robuste (passwdqc), rkhunter, debsums settimanale, AIDE con SHA-512, permessi più stretti su cron, SSH e PostgreSQL, round SHA in login.defs, `dev.tty.ldisc_autoload=0`, SSH `MaxSessions 2` e `TCPKeepAlive no`, cifrari TLS di nginx «intermediate» di Mozilla, `jail.local` di fail2ban. Nuova `eduwisp_remote_log_host`: copia dei log di sicurezza su un altro server, con TLS. / Hardening beyond Lynis 80 (85 on demo and family), plus optional remote copy of security logs over TLS.
+
 - Piattaforma **1.0.5**: verifica in due passaggi dal browser, con la pagina «Sicurezza» e il codice chiesto anche dalle amministrazioni senza portale (ADR-0025). Con `eduwisp_platform_web_2fa` il progetto include le pagine del modulo base e, senza portale, `LOGIN_URL` porta all'accesso dell'amministrazione. / *Platform 1.0.5: two-step verification from the browser.*
 - Rafforzamento suggerito da Lynis (da 75–76 a 80/100): moduli del kernel non usati spenti (dccp, rds, sctp, tipc, firewire), debsums, apt-show-versions, libpam-tmpdir, acct e sysstat, costo di yescrypt 8, avviso legale in `/etc/issue` e `/etc/issue.net`, SSH senza inoltro di porte e con log dettagliato, pulizia dei pacchetti rimossi. La memoria USB resta permessa (chiavetta delle risposte). / *Lynis-suggested hardening (75–76 → 80/100).*
 
