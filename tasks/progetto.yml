@@ -67,14 +67,22 @@
         group: "{{ eduwisp_user }}"
         mode: "0750"
 
-    - name: Prime liste (poi una volta alla settimana)
+    - name: Liste già presenti
+      ansible.builtin.stat:
+        path: "{{ eduwisp_home }}/filtro-web/liste/indice.json"
+      register: eduwisp_liste_indice
+
+    # La prima volta, e dopo un aggiornamento del database (un modulo nuovo può portare
+    # categorie nuove): altrimenti le liste nuove arriverebbero solo con il giro settimanale.
+    - name: Liste del filtro web (poi una volta alla settimana)
+      when: not eduwisp_liste_indice.stat.exists or eduwisp_migrate is changed
       become: true
       become_user: "{{ eduwisp_user }}"
       ansible.builtin.command: "{{ eduwisp_home }}/venv/bin/python manage.py family_liste_web"
       args:
         chdir: "{{ eduwisp_home }}/project"
-        creates: "{{ eduwisp_home }}/filtro-web/liste/indice.json"
       register: eduwisp_liste_web
+      changed_when: eduwisp_liste_web.rc == 0
       # Senza internet il resto funziona: il filtro parte quando le liste arrivano.
       failed_when: false
 
