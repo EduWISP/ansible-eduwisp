@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "1.0.4"
+eduwisp_platform_release: "1.0.5"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -180,6 +180,19 @@ eduwisp_proxy_only: false
 eduwisp_aide_enabled: true
 
 # Parametri del kernel e della rete (accept_ra resta attivo: IPv6 arriva dai Router Advertisement).
+# Rafforzamento suggerito da Lynis (ADR-0025): moduli del kernel per protocolli e
+# periferiche che un server EduWISP non usa. La memoria USB resta permessa: la chiavetta
+# delle risposte e la copia delle credenziali la usano (ADR-0041).
+eduwisp_kernel_modules_disabled: [dccp, rds, sctp, tipc, firewire-core, firewire-ohci, firewire-sbp2]
+# Pacchetti di controllo: debsums (integrità dei pacchetti), apt-show-versions,
+# libpam-tmpdir (cartella temporanea privata per ogni utente), acct (contabilità dei processi).
+eduwisp_hardening_packages: [debsums, apt-show-versions, libpam-tmpdir, acct, sysstat]
+# Avviso legale all'accesso, in italiano e in inglese.
+eduwisp_legal_banner: >-
+  Accesso consentito solo alle persone autorizzate: gli accessi sono registrati e controllati.
+  Authorized access only: all access is monitored and logged.
+# Inoltro di porte via SSH: spento (nessun componente EduWISP lo usa).
+eduwisp_ssh_allow_tcp_forwarding: false
 eduwisp_sysctl:
   kernel.kptr_restrict: 2
   kernel.dmesg_restrict: 1
@@ -203,6 +216,7 @@ eduwisp_sysctl:
   net.ipv4.conf.default.send_redirects: 0
   net.ipv4.conf.all.accept_source_route: 0
   net.ipv4.conf.all.log_martians: 1
+  net.ipv4.conf.default.log_martians: 1
   net.ipv4.icmp_echo_ignore_broadcasts: 1
   net.ipv4.icmp_ignore_bogus_error_responses: 1
   net.ipv6.conf.all.accept_redirects: 0

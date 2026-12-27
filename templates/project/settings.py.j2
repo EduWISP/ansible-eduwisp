@@ -119,6 +119,10 @@ EDUWISP_POLICY_PROVIDERS = ["eduwisp_apps.policy.provide"]
 {% if eduwisp_portal %}
 LOGIN_URL = "eduwisp_portal:accedi"
 LOGIN_REDIRECT_URL = "/"
+{% elif eduwisp_platform_web_2fa | default(false) %}
+# Senza portale si entra dall'amministrazione, che chiede anche il codice (ADR-0025).
+LOGIN_URL = "{{ 'school_admin:login' if ((eduwisp_school | default(true)) or (eduwisp_apps | default(false)) or (eduwisp_devices | default(true))) else 'family_admin:login' }}"
+LOGIN_REDIRECT_URL = "/"
 {% endif %}
 
 # Sicurezza

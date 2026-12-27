@@ -8,6 +8,55 @@
     reload: false
   loop: "{{ eduwisp_sysctl | dict2items }}"
 
+- name: Moduli del kernel non usati non si caricano
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/90-eduwisp-moduli.conf
+    mode: "0644"
+    content: |
+      # Gestito da ansible-eduwisp: le modifiche fatte a mano vengono sovrascritte.
+      {% for m in eduwisp_kernel_modules_disabled %}
+      install {{ m }} /bin/false
+      blacklist {{ m }}
+      {% endfor %}
+
+- name: Pacchetti di controllo
+  ansible.builtin.apt:
+    name: "{{ eduwisp_hardening_packages }}"
+    state: present
+
+- name: Statistiche di sistema attive
+  ansible.builtin.lineinfile:
+    path: /etc/default/sysstat
+    regexp: '^ENABLED='
+    line: 'ENABLED="true"'
+  when: "'sysstat' in eduwisp_hardening_packages"
+  notify: Riavvia sysstat
+
+- name: Password più costose da indovinare
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: '^#?\s*{{ item.key }}\s'
+    line: "{{ item.key }} {{ item.value }}"
+  loop: "{{ {'YESCRYPT_COST_FACTOR': '8'} | dict2items }}"
+
+- name: Avviso legale all'accesso
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    line: "{{ eduwisp_legal_banner }}"
+    create: true
+    mode: "0644"
+  loop: [/etc/issue, /etc/issue.net]
+
+- name: Toglie i file di configurazione dei pacchetti già rimossi
+  ansible.builtin.shell: |
+    set -o pipefail
+    pkgs=$(dpkg -l | awk '/^rc/ {print $2}')
+    if [ -n "$pkgs" ]; then dpkg --purge $pkgs >/dev/null; echo tolti; fi
+  args:
+    executable: /bin/bash
+  register: eduwisp_purge_rc
+  changed_when: "'tolti' in eduwisp_purge_rc.stdout"
+
 - name: Niente core dump
   ansible.builtin.copy:
     dest: /etc/security/limits.d/90-eduwisp-nocore.conf
