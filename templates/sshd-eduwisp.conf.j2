@@ -11,6 +11,8 @@ ClientAliveCountMax 2
 X11Forwarding no
 AllowAgentForwarding no
 PermitTunnel no
+AllowTcpForwarding {{ 'yes' if eduwisp_ssh_allow_tcp_forwarding else 'no' }}
+LogLevel VERBOSE
 {% if eduwisp_ssh_allow_users %}
 AllowUsers {{ eduwisp_ssh_allow_users | join(' ') }}
 {% endif %}

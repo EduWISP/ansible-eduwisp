@@ -2,6 +2,9 @@
 
 ## Non rilasciato / Unreleased
 
+- Piattaforma **1.0.5**: verifica in due passaggi dal browser, con la pagina «Sicurezza» e il codice chiesto anche dalle amministrazioni senza portale (ADR-0025). Con `eduwisp_platform_web_2fa` il progetto include le pagine del modulo base e, senza portale, `LOGIN_URL` porta all'accesso dell'amministrazione. / *Platform 1.0.5: two-step verification from the browser.*
+- Rafforzamento suggerito da Lynis (da 75–76 a 80/100): moduli del kernel non usati spenti (dccp, rds, sctp, tipc, firewire), debsums, apt-show-versions, libpam-tmpdir, acct e sysstat, costo di yescrypt 8, avviso legale in `/etc/issue` e `/etc/issue.net`, SSH senza inoltro di porte e con log dettagliato, pulizia dei pacchetti rimossi. La memoria USB resta permessa (chiavetta delle risposte). / *Lynis-suggested hardening (75–76 → 80/100).*
+
 - Filtro web: le liste si rigenerano anche dopo un aggiornamento del database, così le categorie nuove arrivano subito e non al giro settimanale. / *Web filter lists are rebuilt after a database upgrade too.*
 
 - Piattaforma **1.0.4**: eduwisp-family con la categoria silenziosa «pubblicità e tracciamento» del filtro web (ADR-0042, lista HaGeZi Multi LIGHT, GPL-3.0) e le funzioni dichiarate dai dispositivi. / *Platform 1.0.4: silent «ads and tracking» web filter category and device-declared features.*

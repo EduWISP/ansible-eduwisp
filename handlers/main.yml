@@ -85,3 +85,9 @@
   # Non deve interrompere il deploy; verrà riavviato correttamente dal flush successivo
   # all'installazione. Come per auditd/worker/beat qui sopra.
   failed_when: false
+
+- name: Riavvia sysstat
+  ansible.builtin.systemd_service:
+    name: sysstat
+    state: restarted
+    enabled: true
