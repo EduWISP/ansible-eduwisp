@@ -94,23 +94,8 @@
       [DEFAULT]
 
 - name: Log di sicurezza anche su un altro server
+  ansible.builtin.include_tasks: log_remoti.yml
   when: eduwisp_remote_log_host | length > 0
-  block:
-    - name: rsyslog con TLS
-      ansible.builtin.apt:
-        name: [rsyslog, rsyslog-gnutls]
-        state: present
-    - name: rsyslog inoltra solo i log di sicurezza, senza scriverne copie in chiaro qui
-      ansible.builtin.template:
-        src: rsyslog.conf.j2
-        dest: /etc/rsyslog.conf
-        mode: "0644"
-      notify: Riavvia rsyslog
-    - name: rsyslog attivo
-      ansible.builtin.systemd_service:
-        name: rsyslog
-        enabled: true
-        state: started
 
 - name: Avviso legale all'accesso
   ansible.builtin.lineinfile:

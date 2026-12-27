@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+- ansible.builtin.import_tasks: log_remoti_cert.yml
+
+# TLS sempre verificato, anche in rete locale: senza l'impronta del ricevitore non si manda niente.
+- name: C'è l'impronta del server che riceve i log
+  ansible.builtin.assert:
+    that: eduwisp_remote_log_fingerprint is match('^SHA256:([0-9A-F]{2}:){31}[0-9A-F]{2}$')
+    fail_msg: >-
+      Imposta eduwisp_remote_log_fingerprint con l'impronta SHA-256 del certificato di
+      {{ eduwisp_remote_log_host }} (SHA256:AA:BB:...). Senza, i log non partono.
+    quiet: true
+
+- name: rsyslog inoltra solo i log di sicurezza, verificando il ricevitore
+  ansible.builtin.template:
+    src: rsyslog.conf.j2
+    dest: /etc/rsyslog.conf
+    mode: "0644"
+    validate: rsyslogd -N1 -f %s
+  notify: Riavvia rsyslog
+
+- name: rsyslog attivo
+  ansible.builtin.systemd_service:
+    name: rsyslog
+    enabled: true
+    state: started
