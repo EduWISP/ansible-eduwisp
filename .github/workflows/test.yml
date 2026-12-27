@@ -19,7 +19,13 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "ansible-core>=2.19,<2.20" yamllint
-      - run: ansible-galaxy collection install -r ansible-eduwisp/requirements.yml
+      # Se Galaxy non risponde, le stesse collezioni dai loro repository su GitHub.
+      - run: >-
+          ansible-galaxy collection install -r ansible-eduwisp/requirements.yml
+          || ansible-galaxy collection install
+          git+https://github.com/ansible-collections/ansible.posix.git
+          git+https://github.com/ansible-collections/community.crypto.git
+          git+https://github.com/ansible-collections/community.postgresql.git
       - run: yamllint -d relaxed ansible-eduwisp
       - name: Controllo della sintassi
         run: |
