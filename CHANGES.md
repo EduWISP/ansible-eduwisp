@@ -2,6 +2,10 @@
 
 ## Non rilasciato / Unreleased
 
+- Filtro web: le liste si rigenerano anche dopo un aggiornamento del database, così le categorie nuove arrivano subito e non al giro settimanale. / *Web filter lists are rebuilt after a database upgrade too.*
+
+- Piattaforma **1.0.4**: eduwisp-family con la categoria silenziosa «pubblicità e tracciamento» del filtro web (ADR-0042, lista HaGeZi Multi LIGHT, GPL-3.0) e le funzioni dichiarate dai dispositivi. / *Platform 1.0.4: silent «ads and tracking» web filter category and device-declared features.*
+
 - Backup: nuova variabile `eduwisp_backup_passphrase`. Se impostata dal vault, il ruolo scrive quella passphrase invece di generarne una nuova: dopo una reinstallazione l'archivio remoto resta leggibile senza passi a mano. / *New `eduwisp_backup_passphrase`: after a reinstall the existing remote archive stays readable.*
 
 - Piattaforma **1.0.3**: eduwisp-family con i dati per il QR della prima accensione (ADR-0039) e i siti di aiuto mai bloccati dal filtro web. / *Platform 1.0.3: first-boot QR data and help sites never blocked.*
