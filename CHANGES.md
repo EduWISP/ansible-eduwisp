@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- Piattaforma **1.0.13** con le notifiche immediate.
 - Notifiche immediate (ADR-0046): ntfy dal pacchetto Debian, solo in locale, raggiungibile su `https://<sito>/push/`; scrive solo il server EduWISP, con una password generata per macchina. Servizio isolato con systemd. / *Immediate notifications with a local ntfy server.*
 
 - Piattaforma **1.0.12**: eduwisp-family con le regole principali modificabili dal pannello web del genitore. / *Platform 1.0.12: main rules editable from the parent web panel.*
