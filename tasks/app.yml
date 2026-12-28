@@ -167,23 +167,8 @@
       ansible.builtin.debug:
         msg: "{{ eduwisp_demo_result.stdout_lines | last }}"
 
-- name: APK dell'app dello studente, installata dal DPC (ADR-0023)
-  ansible.builtin.copy:
-    src: "{{ eduwisp_android_student_app_apk }}"
-    dest: "{{ eduwisp_home }}/dpc/eduwisp-studente.apk"
-    owner: root
-    group: "{{ eduwisp_user }}"
-    mode: "0640"
-  when: eduwisp_android_student_app_apk | length > 0
-
-- name: APK dell'app per il telefono del figlio (ADR-0024)
-  ansible.builtin.copy:
-    src: "{{ eduwisp_android_family_app_apk }}"
-    dest: "{{ eduwisp_home }}/dpc/eduwisp-controllo-familiare.apk"
-    owner: root
-    group: "{{ eduwisp_user }}"
-    mode: "0644"
-  when: eduwisp_family and eduwisp_android_family_app_apk | length > 0
+- name: APK delle app pubblicate dal server
+  ansible.builtin.import_tasks: apk.yml
 
 - name: Indice degli indirizzi per la posizione (solo sul server, nessun servizio esterno)
   when: eduwisp_family and eduwisp_family_indirizzi_file | length > 0
@@ -204,21 +189,3 @@
         group: "{{ eduwisp_user }}"
         mode: "0640"
       notify: Riavvia eduwisp
-
-- name: APK del DPC per la registrazione con il QR code
-  when: eduwisp_android_dpc_apk | length > 0
-  block:
-    - name: Pubblica l'APK firmato
-      ansible.builtin.copy:
-        src: "{{ eduwisp_android_dpc_apk }}"
-        dest: "{{ eduwisp_home }}/dpc/eduwisp-dpc.apk"
-        owner: root
-        group: "{{ eduwisp_user }}"
-        mode: "0640"
-
-    - name: L'impronta della firma deve essere indicata
-      ansible.builtin.assert:
-        that: eduwisp_android_dpc.signature_checksum | length > 0
-        fail_msg: >-
-          Manca eduwisp_android_dpc.signature_checksum: senza impronta Android non accetta
-          il DPC durante la registrazione con il QR code.

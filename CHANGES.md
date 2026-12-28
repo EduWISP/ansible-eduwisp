@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- L'aggiornamento ora ricopia anche gli APK delle app (studente, figlio, DPC): prima andavano copiati a mano.
+
 - Rilascio 1.0.10 della piattaforma: SOS a scuola con la zona sulla pianta (ADR-0045).
 - Rilascio 1.0.9 della piattaforma: segnalazioni dei genitori dal portale e docenti con incarico sulla sezione (ADR-0043).
 

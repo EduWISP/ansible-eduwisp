@@ -173,3 +173,7 @@
           {{ 'Server aggiornato alle versioni di sviluppo indicate in eduwisp_modules'
              if eduwisp_modules | length > 0 else 'Server aggiornato al rilascio ' ~ eduwisp_platform_release }}
           (moduli cambiati: {{ eduwisp_moduli_diversi | join(', ') }}).
+
+# Gli APK si ricopiano a ogni aggiornamento, anche se i moduli non cambiano.
+- name: APK delle app pubblicate dal server
+  ansible.builtin.include_tasks: apk.yml
