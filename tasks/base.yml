@@ -17,6 +17,8 @@
       - needrestart
       - auditd
       - lynis
+      # Importazione delle planimetrie in PDF (ADR-0043).
+      - poppler-utils
     state: present
 
 - name: Aggiornamenti di sicurezza automatici
