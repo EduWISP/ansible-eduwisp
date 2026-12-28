@@ -2,7 +2,9 @@
 
 ## Non rilasciato / Unreleased
 
-- Dati di esempio con la planimetria del piano terra, zone poco sorvegliate e 11 beacon (ADR-0043, proposta), se `eduwisp-school` la supporta; `poppler-utils` per importare le planimetrie in PDF. / *Demo floor plan with zones and beacons.*
+- Rilascio 1.0.6 della piattaforma: planimetrie e beacon nel modulo scuola (ADR-0043). / *Platform release 1.0.6: floor plans and beacons in the school module.*
+
+- Dati di esempio con la planimetria del piano terra, zone poco sorvegliate e 11 beacon (ADR-0043), se `eduwisp-school` la supporta; `poppler-utils` per importare le planimetrie in PDF. / *Demo floor plan with zones and beacons.*
 
 - Rafforzamento oltre Lynis 80 (85 su demo e family): password robuste (passwdqc), rkhunter, debsums settimanale, AIDE con SHA-512, permessi più stretti su cron, SSH e PostgreSQL, round SHA in login.defs, `dev.tty.ldisc_autoload=0`, SSH `MaxSessions 2` e `TCPKeepAlive no`, cifrari TLS di nginx «intermediate» di Mozilla, `jail.local` di fail2ban. Nuova `eduwisp_remote_log_host`: copia dei log di sicurezza su un altro server, con TLS. / Hardening beyond Lynis 80 (85 on demo and family), plus optional remote copy of security logs over TLS.
 
