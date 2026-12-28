@@ -70,6 +70,18 @@
       register: eduwisp_ntfy_dropin
       notify: Riavvia ntfy
 
+    - name: ntfy attivo
+      ansible.builtin.systemd:
+        name: ntfy
+        enabled: true
+        state: started
+        daemon_reload: "{{ eduwisp_ntfy_dropin.changed }}"
+
+    - name: Database degli utenti di ntfy creato al primo avvio
+      ansible.builtin.wait_for:
+        path: /var/lib/ntfy/user.db
+        timeout: 30
+
     - name: Password del server EduWISP su ntfy (una per macchina)
       ansible.builtin.shell: |
         umask 077
@@ -102,10 +114,3 @@
         chmod 0600 /var/lib/ntfy/user.db
       changed_when: false
       no_log: true
-
-    - name: ntfy attivo
-      ansible.builtin.systemd:
-        name: ntfy
-        enabled: true
-        state: started
-        daemon_reload: "{{ eduwisp_ntfy_dropin.changed }}"
