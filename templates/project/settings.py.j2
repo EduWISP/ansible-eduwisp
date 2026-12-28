@@ -30,6 +30,9 @@ INSTALLED_APPS = [
 {% if eduwisp_api %}
     "eduwisp_api",
 {% endif %}
+{% if eduwisp_wellbeing | default(false) %}
+    "eduwisp_wellbeing",
+{% endif %}
 {% if eduwisp_portal %}
     "eduwisp_portal",
 {% endif %}
@@ -151,6 +154,10 @@ CELERY_TASK_TIME_LIMIT = 600
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULE = {
+{% if eduwisp_wellbeing | default(false) %}
+    # Segnalazioni chiuse da più di un anno (ADR-0043), una volta al giorno.
+    "segnalazioni-scadute": {"task": "eduwisp.segnalazioni_scadute", "schedule": 86400.0},
+{% endif %}
 {% if eduwisp_family %}
     # Telefoni dei figli che non comunicano, uso vecchio e codici scaduti (ADR-0024).
     "family-controlli": {"task": "eduwisp.family_controlli", "schedule": 600.0},
