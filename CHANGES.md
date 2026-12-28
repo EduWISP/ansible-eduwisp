@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio 1.0.9 della piattaforma: segnalazioni dei genitori dal portale e docenti con incarico sulla sezione (ADR-0043).
+
 - Rilascio 1.0.8 della piattaforma: eduwisp-family con la richiesta di aiuto del figlio (ADR-0043).
 
 - Rilascio 1.0.7: modulo eduwisp-wellbeing (segnalazioni, ADR-0043) nelle istanze della scuola, con la cancellazione giornaliera delle segnalazioni scadute.
