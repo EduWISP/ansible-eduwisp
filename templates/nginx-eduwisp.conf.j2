@@ -122,6 +122,11 @@ upstream {{ eduwisp_service }}_app {
         access_log off;
 {{ proxy }}
     }
+    # Pannello web del genitore (ADR-0044): accesso e codice di verifica con pochi tentativi.
+    location ~ ^/(genitore/accedi|accesso/codice)/$ {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+{{ proxy }}
+    }
 {% if eduwisp_family_signup | default(false) | bool %}
     # Registrazione dei genitori (ADR-0038): pagina pubblica, pochi tentativi. Nessun registro:
     # il link di conferma contiene un token monouso.
