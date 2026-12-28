@@ -534,7 +534,13 @@ def controllo_familiare_demo():
 if os.environ.get("EDUWISP_DEMO_RESET") == "1":
     elimina()
 if Organization.objects.filter(slug=SLUG).exists():
-    print("Dati di esempio invariati")
+    # Una demo creata prima delle planimetrie (ADR-0043) riceve solo quella, una volta.
+    sede = Site.objects.filter(organization__slug=SLUG, code="DEMO-PS-01").first()
+    if esempio_planimetria is not None and sede is not None and not sede.floorplan_set.exists():
+        esempio_planimetria.crea(sede)
+        print("Planimetria di esempio aggiunta")
+    else:
+        print("Dati di esempio invariati")
 else:
     org = crea()
     print(
