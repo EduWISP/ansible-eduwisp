@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- nginx: pochi tentativi anche per l'accesso al pannello web del genitore (`/genitore/accedi/`) e per il codice di verifica (`/accesso/codice/`).
+
 - L'aggiornamento ora ricopia anche gli APK delle app (studente, figlio, DPC): prima andavano copiati a mano.
 
 - Rilascio 1.0.10 della piattaforma: SOS a scuola con la zona sulla pianta (ADR-0045).
