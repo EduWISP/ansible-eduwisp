@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio 1.0.11 della piattaforma: pannello web del genitore ad albero (`/genitore/`, ADR-0044) e correzione CSRF delle pagine di accesso.
+
 - nginx: pochi tentativi anche per l'accesso al pannello web del genitore (`/genitore/accedi/`) e per il codice di verifica (`/accesso/codice/`).
 
 - L'aggiornamento ora ricopia anche gli APK delle app (studente, figlio, DPC): prima andavano copiati a mano.
