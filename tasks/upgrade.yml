@@ -11,7 +11,7 @@
 # ntfy prima dei moduli: le impostazioni nuove lo trovano già pronto (ADR-0046).
 - name: Notifiche immediate
   ansible.builtin.include_tasks: push.yml
-  when: eduwisp_push | bool and eduwisp_tls | default(false) | bool
+  when: eduwisp_push | bool
 
 - name: Niente da installare
   ansible.builtin.debug:
