@@ -11,6 +11,17 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 
+{% if eduwisp_wellbeing | default(false) %}
+@app.task(name="eduwisp.segnalazioni_scadute")
+def segnalazioni_scadute():
+    """Cancella le segnalazioni chiuse da più di un anno (ADR-0043)."""
+    from django.core.management import call_command
+
+    call_command("cancella_segnalazioni_scadute")
+
+
+{% endif %}
+
 {% if eduwisp_family %}
 @app.task(name="eduwisp.family_controlli")
 def family_controlli():

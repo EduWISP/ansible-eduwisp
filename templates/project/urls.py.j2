@@ -37,6 +37,9 @@ urlpatterns = [
 {% if eduwisp_apps %}
     path("", include("eduwisp_apps.urls")),
 {% endif %}
+{% if eduwisp_wellbeing | default(false) %}
+    path("", include("eduwisp_wellbeing.urls")),
+{% endif %}
 {% if eduwisp_api %}
     path("", include("eduwisp_api.urls")),
 {% endif %}

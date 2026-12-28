@@ -77,6 +77,8 @@
     # Controllo familiare completo dal rilascio 0.11.0 (ADR-0024): per la demo sulla stessa
     # installazione; in produzione un'istanza separata.
     eduwisp_family: "{{ 'eduwisp-family' in eduwisp_moduli_voluti }}"
+    # Segnalazioni di bullismo e sui docenti dal rilascio 1.0.7 (ADR-0043).
+    eduwisp_wellbeing: "{{ 'eduwisp-wellbeing' in eduwisp_moduli_voluti }}"
 
 - name: Il controllo familiare non sta sul server della scuola
   ansible.builtin.assert:

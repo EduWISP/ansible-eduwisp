@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio 1.0.7: modulo eduwisp-wellbeing (segnalazioni, ADR-0043) nelle istanze della scuola, con la cancellazione giornaliera delle segnalazioni scadute.
+
 - Rilascio 1.0.6 della piattaforma: planimetrie e beacon nel modulo scuola (ADR-0043). / *Platform release 1.0.6: floor plans and beacons in the school module.*
 
 - Dati di esempio con la planimetria del piano terra, zone poco sorvegliate e 11 beacon (ADR-0043), se `eduwisp-school` la supporta; `poppler-utils` per importare le planimetrie in PDF. / *Demo floor plan with zones and beacons.*
