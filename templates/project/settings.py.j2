@@ -173,6 +173,10 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # EduWISP
+{% if eduwisp_push | bool and eduwisp_tls | default(false) | bool %}
+# Notifiche immediate (ADR-0046): ntfy locale, messaggi vuoti.
+EDUWISP_PUSH = {"interno": "http://127.0.0.1:{{ eduwisp_ntfy_port }}", "password_file": "{{ eduwisp_ntfy_password_path }}"}
+{% endif %}
 EDUWISP_SERVER_URL = "https://{{ eduwisp_domains[0] }}"
 EDUWISP_ENVIRONMENT_NOTICE = {{ eduwisp_environment_notice | to_json }}
 EDUWISP_POLL_INTERVAL_SECONDS = {{ eduwisp_poll_interval_seconds }}

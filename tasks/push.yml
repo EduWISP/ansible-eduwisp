@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Notifiche immediate con ntfy sul server stesso (ADR-0046). Ascolta solo in locale; da fuori
+# si raggiunge attraverso nginx su https://<sito>/push/. Solo il server EduWISP può scrivere.
+---
+- name: ntfy (pacchetto Debian)
+  ansible.builtin.apt:
+    name: ntfy
+    state: present
+    install_recommends: false
+
+- name: Cartella dei dati di ntfy
+  ansible.builtin.file:
+    path: /var/lib/ntfy
+    state: directory
+    owner: _ntfy
+    group: _ntfy
+    mode: "0750"
+
+- name: Configurazione di ntfy
+  ansible.builtin.copy:
+    dest: /etc/ntfy/server.yml
+    owner: root
+    group: _ntfy
+    mode: "0640"
+    content: |
+      # {{ ansible_managed }}
+      listen-http: "127.0.0.1:{{ eduwisp_ntfy_port }}"
+      behind-proxy: true
+      cache-file: "/var/lib/ntfy/cache.db"
+      cache-duration: "12h"
+      auth-file: "/var/lib/ntfy/user.db"
+      auth-default-access: "deny-all"
+      web-root: "disable"
+      enable-signup: false
+      enable-login: false
+      enable-reservations: false
+  notify: Riavvia ntfy
+
+- name: Cartella delle aggiunte al servizio ntfy
+  ansible.builtin.file:
+    path: /etc/systemd/system/ntfy.service.d
+    state: directory
+    mode: "0755"
+
+- name: Servizio ntfy più isolato
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/ntfy.service.d/10-eduwisp.conf
+    mode: "0644"
+    content: |
+      # {{ ansible_managed }}
+      [Service]
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      PrivateTmp=true
+      PrivateDevices=true
+      ProtectKernelTunables=true
+      ProtectKernelModules=true
+      ProtectControlGroups=true
+      RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+      ReadWritePaths=/var/lib/ntfy
+  register: eduwisp_ntfy_dropin
+  notify: Riavvia ntfy
+
+- name: Password del server EduWISP su ntfy (una per macchina)
+  ansible.builtin.shell: |
+    umask 077
+    python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > /etc/ntfy/eduwisp_password
+  args:
+    creates: /etc/ntfy/eduwisp_password
+
+- name: Copia della password per l'istanza (leggibile dall'utente)
+  ansible.builtin.copy:
+    src: /etc/ntfy/eduwisp_password
+    remote_src: true
+    dest: "{{ eduwisp_ntfy_password_path }}"
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0640"
+
+- name: Utente e permessi su ntfy (scrive solo il server, gli argomenti «up…» si leggono)
+  ansible.builtin.shell: |
+    set -e
+    NTFY_PASSWORD="$(cat /etc/ntfy/eduwisp_password)"
+    export NTFY_PASSWORD
+    if ntfy user list 2>&1 | grep -q '^user eduwisp '; then
+      ntfy user change-pass eduwisp >/dev/null 2>&1
+    else
+      ntfy user add eduwisp >/dev/null 2>&1
+    fi
+    ntfy access eduwisp 'up*' write-only >/dev/null
+    ntfy access everyone 'up*' read-only >/dev/null
+    chown _ntfy:_ntfy /var/lib/ntfy/user.db
+  changed_when: false
+  no_log: true
+
+- name: ntfy attivo
+  ansible.builtin.systemd:
+    name: ntfy
+    enabled: true
+    state: started
+    daemon_reload: "{{ eduwisp_ntfy_dropin.changed }}"

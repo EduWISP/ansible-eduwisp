@@ -42,6 +42,12 @@
     name: nginx
     state: reloaded
 
+- name: Riavvia ntfy
+  ansible.builtin.systemd_service:
+    name: ntfy
+    state: restarted
+    daemon_reload: true
+
 - name: Riavvia valkey
   ansible.builtin.systemd_service:
     name: valkey-server
