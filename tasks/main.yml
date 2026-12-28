@@ -53,6 +53,9 @@
   tags: [app]
 - ansible.builtin.import_tasks: queue.yml
   tags: [queue, app]
+- ansible.builtin.import_tasks: push.yml
+  when: eduwisp_push | bool
+  tags: [push, app]
 - ansible.builtin.import_tasks: acme.yml
 - ansible.builtin.import_tasks: web.yml
   tags: [web]

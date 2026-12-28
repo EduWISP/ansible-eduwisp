@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 1.0.13 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
+# 1.0.12 aggiunge le notifiche immediate con ntfy sul server per SOS e segnalazioni
+# (ADR-0046). Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+# Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
+eduwisp_platform_login_lock: true
+eduwisp_platform_web_2fa: true
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: 82b343683e1f185635a14dcde99c1618cb97eb37 }
+  - { name: eduwisp-users, version: 60258444e8395d0a7a46f7ee8b7f0b27d6b3c9ed }
+  - { name: eduwisp-audit, version: d2506c6a7e0b55df9a22b2bc81d1da314f09c8f4 }
+  - { name: eduwisp-school, version: 575822b36647d2fecad14c6fd22038228af06486 }
+  - { name: eduwisp-devices, version: f8de657abec5083e0ae977bf7b92b348e9b99b44 }
+  - { name: eduwisp-apps, version: c5c04d91a37675c2119473e7785b615ce5e81375 }
+  - { name: eduwisp-portal, version: 5dc5eb100c3d2bf86da8f6eb2e19251355c551c8 }
+  - { name: eduwisp-wellbeing, version: 5bf49cdcf0c3631976a159eae5ba97f98fad98a4 }
+  - { name: eduwisp-api, version: 5ca96570885c644668ebc71c6005c3d3c4d34d39 }
+  - { name: eduwisp-family, version: e8487efda54e3fcba945bd4e55678a011f6e9ab4 }
