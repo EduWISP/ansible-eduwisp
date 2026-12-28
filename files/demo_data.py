@@ -51,6 +51,11 @@ from eduwisp_school.models import (
 )
 from eduwisp_users.models import Membership, Organization, Role
 
+try:  # planimetria, zone e beacon dell'SOS (ADR-0043): solo con eduwisp-school recente
+    from eduwisp_school import esempio_planimetria
+except ImportError:
+    esempio_planimetria = None
+
 SLUG = "liceo-dante-matera-demo"
 NOME = "Liceo Scientifico «Dante Alighieri» — Matera (istituto dimostrativo, dati fittizi)"
 DOMINIO_EMAIL = "liceo-dante-matera.invalid"  # .invalid: dominio riservato, non esiste (RFC 2606)
@@ -147,6 +152,8 @@ def crea():
     sede = Site.objects.create(
         organization=org, name="Sede centrale", level=SchoolLevel.SECONDARIA_2, code="DEMO-PS-01"
     )
+    if esempio_planimetria is not None:
+        esempio_planimetria.crea(sede)
     ordinamento = Track.objects.create(organization=org, site=sede, name="Liceo scientifico")
     applicate = Track.objects.create(
         organization=org, site=sede, name="Liceo scientifico, opzione scienze applicate"
