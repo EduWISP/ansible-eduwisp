@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Collegare un server al backup dalla dashboard (ADR-0044): chiave `gestione-collega` sui server di scuola e famiglia, legata a `eduwisp-gestione collega`; la dashboard crea anche le chiavi `gestione-backup` e `gestione-collega`. / *Link servers to the backup from the dashboard.*
+
 - Irrobustimento (Lynis): assemblatore solo per root (HRDN-7222). Il driver delle chiavette USB resta attivo, come richiesto. / *Hardening for Lynis; USB storage stays enabled.*
 
 - Piattaforma 1.0.25. Dashboard, scheda «Gestione»: agente `eduwisp-gestione` e chiavi `gestione-proxy` (proxy) e `gestione-certificato` (scuola e famiglia), legate al solo comando della loro funzione. / *Dashboard “Management” tab: new agent and keys.*
