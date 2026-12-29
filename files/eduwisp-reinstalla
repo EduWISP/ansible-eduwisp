@@ -148,7 +148,7 @@ def reinstalla(flusso):
             json.dump(risposte, f, ensure_ascii=False)
         with open(GRUB, "w") as f:
             f.write(voce_grub())
-        os.chmod(GRUB, 0o755)
+        os.chmod(GRUB, 0o700)
         for comando in (("update-grub",), ("grub-reboot", VOCE)):
             rc, testo = _esegui(*comando)
             if rc:
