@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio 1.0.22: la scuola ad albero diventa l'interfaccia principale del portale, anche per le famiglie.
+
 - Collezioni Ansible prese dai repository git ufficiali con la versione fissata, non più da Ansible Galaxy (che a volte non risponde). / *Collections from their git repositories, pinned.*
 
 - Agente di stato per la console dei server (ADR-0044): `/usr/local/sbin/eduwisp-stato`, e, se impostate `eduwisp_console_chiave_stato` e `eduwisp_console_indirizzo`, la chiave della console in `authorized_keys` di root legata al solo comando di stato e al solo indirizzo della console. / *Console status agent with a forced-command key.*
