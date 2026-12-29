@@ -1,6 +1,7 @@
 #!/bin/bash
 # {{ ansible_managed }}
-# Backup di EduWISP con BorgBackup (ADR-0016). Uso: eduwisp-backup [init|create]
+# Backup di EduWISP con BorgBackup (ADR-0016).
+# Uso: eduwisp-backup [init|create|elenco|ripristina [BACKUP]]
 set -euo pipefail
 umask 077
 
@@ -10,6 +11,56 @@ export BORG_RSH="ssh -i /root/.ssh/eduwisp_backup -o BatchMode=yes -o StrictHost
 export BORG_RELOCATED_REPO_ACCESS_IS_OK=no
 export BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK=no
 LAVORO={{ eduwisp_backup_work_dir | quote }}
+BASE=$(dirname "$LAVORO")
+# Istanze con un database nel backup: il nome del database è quello dell'istanza
+# (/etc/<istanza>, /opt/<istanza>, /var/lib/<istanza>, servizi <istanza>, <istanza>-worker, <istanza>-beat).
+ISTANZE=({% for db in eduwisp_backup_databases %}{{ db | quote }} {% endfor %})
+muori() { echo "ERRORE: $*" >&2; exit 1; }
+# Un solo backup o ripristino alla volta.
+if [ "${1:-create}" != elenco ]; then
+  exec 9>/run/lock/eduwisp-backup.lock
+  flock -n 9 || muori "un backup o un ripristino è già in corso"
+fi
+
+ferma() {
+  for i in "${ISTANZE[@]}"; do
+    [ -d "/opt/$i/manutenzione" ] && touch "/opt/$i/manutenzione/attiva"
+    systemctl stop "$i-beat" "$i-worker" "$i" || true
+  done
+}
+avvia() {
+  for i in "${ISTANZE[@]}"; do systemctl start "$i" "$i-worker" "$i-beat"; done
+}
+# carica DUMP_DIR FILE_ROOT: database dai dump, chiavi dell'istanza, media e privato.
+carica() {
+  local dump=$1 radice=$2 i f d
+  for i in "${ISTANZE[@]}"; do
+    runuser -u postgres -- dropdb --force --if-exists "$i"
+    runuser -u postgres -- createdb -O "$i" -E UTF8 -T template0 "$i"
+    runuser -u postgres -- pg_restore --no-owner --role="$i" --exit-on-error -d "$i" < "$dump/$i.dump"
+    # Le chiavi vanno con il database: senza la stessa cipher_key i campi cifrati non si leggono.
+    for f in cipher_key secret_key; do
+      [ -f "$radice/etc/$i/$f" ] && install -m 0640 -o root -g "$i" "$radice/etc/$i/$f" "/etc/$i/$f"
+    done
+    for d in "opt/$i/media" "var/lib/$i/privato"; do
+      if [ -d "$radice/$d" ]; then rm -rf "/$d"; cp -a "$radice/$d" "/$d"; fi
+    done
+  done
+}
+verifica() {
+  local i
+  for i in "${ISTANZE[@]}"; do
+    (cd "/opt/$i/project" && runuser -u "$i" -- env DJANGO_SETTINGS_MODULE=eduwisp_server.settings \
+      "/opt/$i/venv/bin/python" manage.py migrate --noinput >/dev/null)
+    (cd "/opt/$i/project" && runuser -u "$i" -- env DJANGO_SETTINGS_MODULE=eduwisp_server.settings \
+      "/opt/$i/venv/bin/python" manage.py migrate --check >/dev/null)
+  done
+  avvia
+  sleep 8
+  for i in "${ISTANZE[@]}"; do
+    systemctl is-active --quiet "$i" "$i-worker" "$i-beat" || return 1
+  done
+}
 
 case "${1:-create}" in
   init)
@@ -38,6 +89,51 @@ case "${1:-create}" in
 {% endif %}
     echo "backup completato"
     ;;
+  elenco)
+    borg list --short
+    ;;
+  ripristina)
+    ELENCO=$(borg list --short)
+    [ -n "$ELENCO" ] || muori "nessun backup nell'archivio"
+    ARCHIVIO="${2:-$(tail -n1 <<<"$ELENCO")}"
+    grep -qxF -- "$ARCHIVIO" <<<"$ELENCO" || muori "backup «$ARCHIVIO» non trovato (vedi: $0 elenco)"
+    ORA=$(date +%Y%m%dT%H%M%S)
+    ESTRATTO=$(mktemp -d "$BASE/ripristino.XXXXXX")
+    trap 'rm -rf "$ESTRATTO"' EXIT
+    echo "== estrazione di $ARCHIVIO"
+    (cd "$ESTRATTO" && borg extract "::$ARCHIVIO")
+    DUMP="$ESTRATTO${LAVORO}"
+    for i in "${ISTANZE[@]}"; do [ -s "$DUMP/$i.dump" ] || muori "nel backup manca il database $i"; done
+    # Stato attuale, per tornare indietro se il ripristino non riesce (restano gli ultimi 2).
+    PRIMA="$BASE/prima-del-ripristino-$ORA"
+    echo "== copia dello stato attuale in $PRIMA"
+    mkdir -p "$PRIMA$LAVORO"
+    for i in "${ISTANZE[@]}"; do
+      runuser -u postgres -- pg_dump --format=custom --no-owner "$i" > "$PRIMA$LAVORO/$i.dump"
+      for f in "etc/$i/cipher_key" "etc/$i/secret_key" "opt/$i/media" "var/lib/$i/privato"; do
+        [ -e "/$f" ] && { mkdir -p "$PRIMA/$(dirname "$f")"; cp -a "/$f" "$PRIMA/$f"; }
+      done
+    done
+    ls -1d "$BASE"/prima-del-ripristino-* | head -n -2 | xargs -r rm -rf
+    echo "== ripristino (manutenzione attiva)"
+    ferma
+    # EDUWISP_RIPRISTINO_SIMULA_ERRORE=1 serve solo a provare il ritorno allo stato di prima.
+    if carica "$DUMP" "$ESTRATTO" && verifica && [ -z "${EDUWISP_RIPRISTINO_SIMULA_ERRORE:-}" ]; then
+      for i in "${ISTANZE[@]}"; do rm -f "/opt/$i/manutenzione/attiva"; done
+      logger -p authpriv.notice -t eduwisp-backup "ripristino riuscito da $ARCHIVIO"
+      echo "ripristino riuscito da $ARCHIVIO; stato precedente in $PRIMA"
+    else
+      echo "== ripristino non riuscito: torno allo stato di prima" >&2
+      ferma
+      if carica "$PRIMA$LAVORO" "$PRIMA" && verifica; then
+        for i in "${ISTANZE[@]}"; do rm -f "/opt/$i/manutenzione/attiva"; done
+        logger -p authpriv.warning -t eduwisp-backup "ripristino da $ARCHIVIO fallito, stato precedente rimesso"
+        muori "ripristino da $ARCHIVIO non riuscito; rimesso lo stato di prima"
+      fi
+      logger -p authpriv.err -t eduwisp-backup "ripristino da $ARCHIVIO fallito e stato precedente non rimesso"
+      muori "ripristino non riuscito e stato di prima non rimesso: manutenzione attiva, copia in $PRIMA"
+    fi
+    ;;
   *)
-    echo "uso: $0 [init|create]" >&2; exit 2 ;;
+    echo "uso: $0 [init|create|elenco|ripristina [BACKUP]]" >&2; exit 2 ;;
 esac

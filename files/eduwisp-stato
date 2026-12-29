@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-VERSIONE_AGENTE = 2
+VERSIONE_AGENTE = 3
 FS_REALI = {"ext4", "xfs", "btrfs", "vfat", "zfs"}
 
 
@@ -101,6 +101,20 @@ def backup(units_testo):
     return out[:20]
 
 
+def ultimo_ripristino():
+    """Esito dell'ultimo ripristino chiesto dalla console: «0 data backup» se riuscito."""
+    attivo = _esegui(
+        "systemctl", "show", "eduwisp-console-ripristino.service", "-p", "ActiveState", "--value"
+    ).strip()
+    if attivo in ("activating", "active"):
+        return {"esito": "in corso", "fine": "", "backup": ""}
+    parti = _leggi("/var/lib/eduwisp-console/ripristino").split(" ")
+    if len(parti) < 4:
+        return {}
+    return {"esito": "riuscito" if parti[0] == "0" else "non riuscito",
+            "fine": " ".join(parti[1:3]), "backup": parti[3]}
+
+
 def ultimo_aggiornamento():
     """Esito dell'ultimo aggiornamento chiesto dalla console, scritto dall'unità alla fine."""
     attivo = _esegui(
@@ -171,6 +185,7 @@ def stato():
         ),
         "riavvio_richiesto": os.path.exists("/run/reboot-required"),
         "ultimo_aggiornamento": ultimo_aggiornamento(),
+        "ultimo_ripristino": ultimo_ripristino(),
         "letto_il": int(time.time()),
     }
 

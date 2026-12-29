@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- `eduwisp-backup elenco` e `eduwisp-backup ripristina [BACKUP]`: copia dello stato attuale, manutenzione, ripristino di database, chiavi dell'istanza (`cipher_key`, `secret_key`), `media` e `privato`, migrazioni, verifica, ritorno automatico allo stato di prima. Agente `eduwisp-ripristina` per la console (chiave `ripristina`) e agente di stato v3. / *Backup restore command and console agent.*
+
 - Console, passo 3: agente `eduwisp-reinstalla`, chiave pubblica dei rilasci in `/usr/share/eduwisp/chiave-rilasci.gpg` e chiave «reinstalla». / *Console step 3: reinstall agent and release key.*
 - Console dei server, passo 2 (ADR-0044): agente `eduwisp-azione`, unità `eduwisp-console-aggiorna.service` e chiavi delle azioni (`eduwisp_console_chiavi_azioni`), ognuna legata alla sua sola azione e installata solo se l'azione ha senso su questo server. / *Console step 2: per-action forced-command keys.*
 - Rilascio 1.0.22: la scuola ad albero diventa l'interfaccia principale del portale, anche per le famiglie.

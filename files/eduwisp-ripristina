@@ -1,0 +1,100 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Ripristino da un backup chiesto dalla console EduWISP (ADR-0044; analisi dei rischi R3, R5, R6).
+
+Comando forzato della sola chiave «ripristina». Legge UNA riga JSON dallo standard input:
+  {"comando": "elenco"}                       → i backup dell'archivio, dal più recente
+  {"comando": "ripristina", "backup": "NOME"} → avvia il ripristino di quel backup
+Il nome si accetta solo se è nell'elenco dell'archivio. Il lavoro vero lo fa
+`eduwisp-backup ripristina`: copia dello stato attuale, manutenzione, ripristino, verifica e
+ritorno allo stato di prima se qualcosa va storto. Stampa un solo JSON. Solo libreria standard.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+VERSIONE_AGENTE = 1
+BACKUP = "/usr/local/sbin/eduwisp-backup"
+UNITA = "eduwisp-console-ripristino"
+STATO = "/var/lib/eduwisp-console/ripristino"
+NOME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
+MASSIMO = 4096
+
+
+def _esegui(*args, timeout=120):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+        return r.returncode, r.stdout.strip(), r.stderr.strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, "", str(e)
+
+
+def risposta(esito, messaggio="", **altro):
+    return {"agente": VERSIONE_AGENTE, "azione": "ripristina", "esito": esito,
+            "messaggio": messaggio[-300:], **altro}
+
+
+def elenco():
+    rc, out, err = _esegui(BACKUP, "elenco")
+    if rc != 0:
+        raise RuntimeError("archivio dei backup non raggiungibile: " + err[-200:])
+    nomi = [n for n in out.splitlines() if NOME.match(n)]
+    return list(reversed(nomi))[:200]
+
+
+def in_corso():
+    rc, out, _ = _esegui("systemctl", "is-active", UNITA, timeout=10)
+    return out in ("active", "activating")
+
+
+def ripristina(nome):
+    if not isinstance(nome, str) or not NOME.match(nome):
+        return risposta("errore", "nome del backup non valido")
+    if nome not in elenco():
+        return risposta("errore", "backup non presente nell'archivio")
+    if in_corso():
+        return risposta("errore", "c'è già un ripristino in corso")
+    os.makedirs(os.path.dirname(STATO), mode=0o700, exist_ok=True)
+    # Gira staccato dalla sessione SSH; l'esito resta in STATO per l'agente di stato.
+    rc, _, err = _esegui(
+        "systemd-run", f"--unit={UNITA}", "--collect", "--quiet",
+        "--property=Type=exec", "/bin/sh", "-c",
+        f'{BACKUP} ripristina "$1" > {STATO}.log 2>&1; '
+        f'echo "$? $(date "+%Y-%m-%d %H:%M") $1" > {STATO}',
+        "eduwisp-ripristina", nome,
+    )
+    if rc != 0:
+        return risposta("errore", err)
+    subprocess.run(["logger", "-p", "authpriv.notice", "-t", "eduwisp-console",
+                    f"ripristino avviato da {nome}"], check=False)
+    return risposta("avviata", f"ripristino da {nome} avviato")
+
+
+def esegui(riga):
+    try:
+        d = json.loads(riga)
+    except ValueError:
+        return risposta("errore", "richiesta non valida")
+    if not isinstance(d, dict):
+        return risposta("errore", "richiesta non valida")
+    if not os.path.exists(BACKUP):
+        return risposta("non disponibile", "su questo server il backup non è configurato")
+    try:
+        if d.get("comando") == "elenco":
+            return risposta("elenco", backup=elenco())
+        if d.get("comando") == "ripristina":
+            return ripristina(d.get("backup"))
+    except RuntimeError as e:
+        return risposta("errore", str(e))
+    return risposta("errore", "comando non previsto")
+
+
+if __name__ == "__main__":
+    r = esegui(sys.stdin.readline(MASSIMO))
+    json.dump(r, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    sys.exit(0 if r["esito"] in ("elenco", "avviata") else 1)
