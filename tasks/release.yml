@@ -26,17 +26,17 @@
     eduwisp_moduli_richiesti: >-
       {{ eduwisp_moduli_richiesti | rejectattr('name', 'equalto', 'eduwisp-family') | list }}
 
-- name: Istanza della console dei server, solo utenti, registro e console (ADR-0044)
-  when: eduwisp_console_instance | bool
+- name: Istanza della dashboard dei server, solo utenti, registro e dashboard (ADR-0044)
+  when: eduwisp_dashboard_instance | bool
   ansible.builtin.set_fact:
     eduwisp_moduli_richiesti: >-
-      {{ eduwisp_moduli_richiesti | selectattr('name', 'in', eduwisp_console_moduli) | list }}
+      {{ eduwisp_moduli_richiesti | selectattr('name', 'in', eduwisp_dashboard_moduli) | list }}
 
-- name: La console sta solo sulla sua macchina, mai su scuola o famiglia (ADR-0044)
-  when: not (eduwisp_console_instance | bool)
+- name: La dashboard sta solo sulla sua macchina, mai su scuola o famiglia (ADR-0044)
+  when: not (eduwisp_dashboard_instance | bool)
   ansible.builtin.set_fact:
     eduwisp_moduli_richiesti: >-
-      {{ eduwisp_moduli_richiesti | rejectattr('name', 'equalto', 'eduwisp-console') | list }}
+      {{ eduwisp_moduli_richiesti | rejectattr('name', 'equalto', 'eduwisp-dashboard') | list }}
 
 - name: Commit corrispondenti a rami e tag
   ansible.builtin.command: "git ls-remote --exit-code https://github.com/EduWISP/{{ item.name }} {{ item.version }}"
@@ -91,8 +91,8 @@
     eduwisp_family: "{{ 'eduwisp-family' in eduwisp_moduli_voluti }}"
     # Segnalazioni di bullismo e sui docenti dal rilascio 1.0.7 (ADR-0043).
     eduwisp_wellbeing: "{{ 'eduwisp-wellbeing' in eduwisp_moduli_voluti }}"
-    # Console dei server dal rilascio 1.0.23 (ADR-0044), solo sull'istanza della console.
-    eduwisp_console: "{{ 'eduwisp-console' in eduwisp_moduli_voluti }}"
+    # Dashboard dei server dal rilascio 1.0.23 (ADR-0044), solo sull'istanza della dashboard.
+    eduwisp_dashboard: "{{ 'eduwisp-dashboard' in eduwisp_moduli_voluti }}"
 
 - name: Il controllo familiare non sta sul server della scuola
   ansible.builtin.assert:

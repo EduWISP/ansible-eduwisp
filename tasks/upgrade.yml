@@ -183,5 +183,5 @@
 - name: APK delle app pubblicate dal server
   ansible.builtin.include_tasks: apk.yml
 
-- name: Agente di stato della console
-  ansible.builtin.include_tasks: console_agente.yml
+- name: Agente di stato della dashboard
+  ansible.builtin.include_tasks: dashboard_agente.yml

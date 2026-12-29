@@ -1,11 +1,11 @@
 # {{ ansible_managed }}
-# Elenco dei server della console (ADR-0044) dalla variabile eduwisp_console_server.
+# Elenco dei server della dashboard (ADR-0044) dalla variabile eduwisp_dashboard_server.
 # Aggiunge e aggiorna; un server tolto dall'elenco resta, ma disattivato (lo storico rimane).
 import json
 
-from eduwisp_console.models import Server
+from eduwisp_dashboard.models import Server
 
-voluti = json.loads({{ eduwisp_console_server | to_json | to_json }})
+voluti = json.loads({{ eduwisp_dashboard_server | to_json | to_json }})
 cambiati = 0
 for v in voluti:
     campi = {

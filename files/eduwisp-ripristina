@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
-"""Ripristino da un backup chiesto dalla console EduWISP (ADR-0044; analisi dei rischi R3, R5, R6).
+"""Ripristino da un backup chiesto dalla dashboard EduWISP (ADR-0044; analisi dei rischi R3, R5, R6).
 
 Comando forzato della sola chiave «ripristina». Legge UNA riga JSON dallo standard input:
   {"comando": "elenco"}                       → i backup dell'archivio, dal più recente
@@ -19,8 +19,8 @@ import sys
 
 VERSIONE_AGENTE = 1
 BACKUP = "/usr/local/sbin/eduwisp-backup"
-UNITA = "eduwisp-console-ripristino"
-STATO = "/var/lib/eduwisp-console/ripristino"
+UNITA = "eduwisp-dashboard-ripristino"
+STATO = "/var/lib/eduwisp-dashboard/ripristino"
 NOME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
 MASSIMO = 4096
 
@@ -69,7 +69,7 @@ def ripristina(nome):
     )
     if rc != 0:
         return risposta("errore", err)
-    subprocess.run(["logger", "-p", "authpriv.notice", "-t", "eduwisp-console",
+    subprocess.run(["logger", "-p", "authpriv.notice", "-t", "eduwisp-dashboard",
                     f"ripristino avviato da {nome}"], check=False)
     return risposta("avviata", f"ripristino da {nome} avviato")
 
