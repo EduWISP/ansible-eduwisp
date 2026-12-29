@@ -1,0 +1,81 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Azioni della console EduWISP sul server (ADR-0044; analisi dei rischi R3, R5, R7).
+
+Gira come comando forzato: ogni chiave della console in authorized_keys è legata a UNA sola
+azione, scritta nel comando forzato (per esempio ``eduwisp-azione backup``). Quello che il
+client chiede (SSH_ORIGINAL_COMMAND) è ignorato. Nessuna azione cancella dati o archivi.
+Stampa un solo JSON. Solo libreria standard.
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+VERSIONE_AGENTE = 1
+UNITA_AGGIORNA = "eduwisp-console-aggiorna.service"
+UNITA_BACKUP = "eduwisp-backup.service"
+
+
+def _esegui(*args, timeout=60):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+        return r.returncode, (r.stdout + r.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def _unita_esiste(unita):
+    rc, testo = _esegui("systemctl", "show", unita, "-p", "LoadState", "--value")
+    return rc == 0 and testo.strip() == "loaded"
+
+
+def _avvia(unita):
+    """Avvia l'unità senza aspettarla: l'esito si legge poi con eduwisp-stato."""
+    if not _unita_esiste(unita):
+        return {"esito": "non disponibile", "messaggio": f"{unita} non c'è su questo server"}
+    rc, testo = _esegui("systemctl", "start", "--no-block", unita)
+    if rc != 0:
+        return {"esito": "errore", "messaggio": testo[-300:]}
+    return {"esito": "avviata", "messaggio": f"{unita} avviata"}
+
+
+def aggiorna():
+    return _avvia(UNITA_AGGIORNA)
+
+
+def backup():
+    return _avvia(UNITA_BACKUP)
+
+
+def certificato():
+    """Ricarica nginx per usare il certificato appena depositato, solo se la configurazione è buona."""
+    if not os.path.exists("/usr/sbin/nginx"):
+        return {"esito": "non disponibile", "messaggio": "nginx non c'è su questo server"}
+    rc, testo = _esegui("nginx", "-t", timeout=20)
+    if rc != 0:
+        return {"esito": "errore", "messaggio": "configurazione di nginx non valida: " + testo[-250:]}
+    rc, testo = _esegui("systemctl", "reload", "nginx")
+    if rc != 0:
+        return {"esito": "errore", "messaggio": testo[-300:]}
+    return {"esito": "fatta", "messaggio": "nginx ricaricato con il certificato attuale"}
+
+
+AZIONI = {"aggiorna": aggiorna, "backup": backup, "certificato": certificato}
+
+
+def esegui(argv):
+    if len(argv) != 2 or argv[1] not in AZIONI:
+        return {"agente": VERSIONE_AGENTE, "azione": "", "esito": "errore",
+                "messaggio": "azione non prevista"}
+    return {"agente": VERSIONE_AGENTE, "azione": argv[1], **AZIONI[argv[1]]()}
+
+
+if __name__ == "__main__":
+    # L'azione viene SOLO dal comando forzato (argv); SSH_ORIGINAL_COMMAND non si guarda mai.
+    r = esegui(sys.argv)
+    json.dump(r, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    sys.exit(0 if r["esito"] in ("avviata", "fatta") else 1)
