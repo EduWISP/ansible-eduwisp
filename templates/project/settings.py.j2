@@ -129,7 +129,7 @@ LOGIN_REDIRECT_URL = "/console/"
 EDUWISP_CONSOLE_CHIAVI = "{{ eduwisp_etc }}/console"
 EDUWISP_CONSOLE_CHIAVE_STATO = "{{ eduwisp_etc }}/console/chiave-stato"
 EDUWISP_CONSOLE_ISO = "{{ eduwisp_var }}/iso"
-EDUWISP_CONSOLE_TEMPORANEI = "{{ eduwisp_run }}/console"
+EDUWISP_CONSOLE_TEMPORANEI = "/run/{{ eduwisp_instance }}-console"
 EDUWISP_CONSOLE_PORTACHIAVI = "/usr/share/eduwisp/chiave-rilasci.gpg"
 {% elif eduwisp_portal %}
 LOGIN_URL = "eduwisp_portal:accedi"

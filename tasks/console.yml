@@ -113,6 +113,12 @@
         mode: "0640"
       loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
 
+    - name: Chiavi pubbliche leggibili
+      ansible.builtin.file:
+        path: "{{ eduwisp_etc }}/console/chiave-{{ item }}.pub"
+        mode: "0644"
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+
 - name: Cartella delle ISO firmate
   ansible.builtin.file:
     path: "{{ eduwisp_var }}/iso"
@@ -121,10 +127,10 @@
     group: "{{ eduwisp_user }}"
     mode: "0750"
 
-- name: Cartella in memoria per la chiave sbloccata
+- name: Cartella in memoria per la chiave sbloccata (fuori da quella del servizio web, che si svuota a ogni riavvio)
   ansible.builtin.copy:
     dest: /etc/tmpfiles.d/{{ eduwisp_instance }}-console.conf
-    content: "d {{ eduwisp_run }}/console 0700 {{ eduwisp_user }} {{ eduwisp_user }} -\n"
+    content: "d /run/{{ eduwisp_instance }}-console 0700 {{ eduwisp_user }} {{ eduwisp_user }} -\n"
     mode: "0644"
   register: eduwisp_console_tmpfiles
 
