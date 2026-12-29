@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 1.0.16 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
+# 1.0.15 aggiunge la firma delle azioni dal telefono (ADR-0047). Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+# Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
+eduwisp_platform_login_lock: true
+eduwisp_platform_web_2fa: true
+eduwisp_platform_modules:
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: b7db6ea2b203a70a361e64584e65bb9914d354a9 }
+  - { name: eduwisp-users, version: 69dce07d2139b3b7c2f34b92c7f0c89da75e9a15 }
+  - { name: eduwisp-audit, version: 181f85d77bb0d1b995e8c84828cc50b6c305f719 }
+  - { name: eduwisp-school, version: 575822b36647d2fecad14c6fd22038228af06486 }
+  - { name: eduwisp-devices, version: f8de657abec5083e0ae977bf7b92b348e9b99b44 }
+  - { name: eduwisp-apps, version: c5c04d91a37675c2119473e7785b615ce5e81375 }
+  - { name: eduwisp-portal, version: 5dc5eb100c3d2bf86da8f6eb2e19251355c551c8 }
+  - { name: eduwisp-wellbeing, version: 974cd7259abb9f23af87a8a6a140292bc76596b0 }
+  - { name: eduwisp-api, version: 0a5ba24e58db5480d7f85eddbfbe0b4b799df48f }
+  - { name: eduwisp-family, version: e8487efda54e3fcba945bd4e55678a011f6e9ab4 }
