@@ -11,6 +11,14 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 
+@app.task(name="eduwisp.verifica_registro")
+def verifica_registro():
+    """Controlla la catena del registro e ne scrive l'ultima impronta nel giornale (ADR-0047)."""
+    from django.core.management import call_command
+
+    call_command("verifica_registro")
+
+
 {% if eduwisp_wellbeing | default(false) %}
 @app.task(name="eduwisp.segnalazioni_scadute")
 def segnalazioni_scadute():

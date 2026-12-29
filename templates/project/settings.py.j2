@@ -154,6 +154,8 @@ CELERY_TASK_TIME_LIMIT = 600
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULE = {
+    # Catena del registro (ADR-0047): controllo e impronta nel giornale, una volta al giorno.
+    "verifica-registro": {"task": "eduwisp.verifica_registro", "schedule": 86400.0},
 {% if eduwisp_wellbeing | default(false) %}
     # Segnalazioni chiuse da più di un anno (ADR-0043), una volta al giorno.
     "segnalazioni-scadute": {"task": "eduwisp.segnalazioni_scadute", "schedule": 86400.0},
