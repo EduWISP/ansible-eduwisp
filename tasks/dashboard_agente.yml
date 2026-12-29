@@ -37,7 +37,7 @@
          | select | map('split') | map(attribute=1) | map('regex_escape') | join('|') }}
   ansible.builtin.lineinfile:
     path: /root/.ssh/authorized_keys
-    regexp: '^restrict,command="/usr/local/sbin/eduwisp-(stato|azione|reinstalla|ripristina)[^"]*",from="[^"]*" (?!\S+ ({{ eduwisp_dashboard_chiavi_attuali }})( |$))'
+    regexp: '^restrict,command="/usr/local/sbin/eduwisp-(stato|azione|reinstalla|ripristina|gestione)[^"]*",from="[^"]*" (?!\S+ ({{ eduwisp_dashboard_chiavi_attuali }})( |$))'
     state: absent
   when: eduwisp_dashboard_indirizzo | length > 0 and eduwisp_dashboard_chiave_stato | length > 0
 
@@ -99,7 +99,8 @@
     regexp: "{{ item.value.split()[1] | regex_escape }}"
     line: >-
       restrict,command="/usr/local/sbin/{{ {'reinstalla': 'eduwisp-reinstalla',
-      'ripristina': 'eduwisp-ripristina'}.get(item.key, 'eduwisp-azione ' ~ item.key) }}",from="{{ eduwisp_dashboard_indirizzo }}"
+      'ripristina': 'eduwisp-ripristina'}.get(item.key, ('eduwisp-gestione ' ~ item.key[9:])
+      if item.key.startswith('gestione-') else ('eduwisp-azione ' ~ item.key)) }}",from="{{ eduwisp_dashboard_indirizzo }}"
       {{ item.value }}
   loop: "{{ eduwisp_dashboard_chiavi_azioni | dict2items }}"
   loop_control:
@@ -145,3 +146,13 @@
     group: root
     mode: "0755"
   when: "'ripristina' in eduwisp_dashboard_azioni_previste"
+
+# Funzioni del pannello di gestione dalla dashboard (ADR-0044, «tutto dalla dashboard»).
+- name: Agente delle funzioni di gestione della dashboard
+  ansible.builtin.copy:
+    src: eduwisp-gestione
+    dest: /usr/local/sbin/eduwisp-gestione
+    owner: root
+    group: root
+    mode: "0755"
+  when: eduwisp_dashboard_azioni_previste | select('match', '^gestione-') | list | length > 0
