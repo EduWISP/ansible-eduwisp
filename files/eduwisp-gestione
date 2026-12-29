@@ -360,7 +360,7 @@ def _applica_collega(d):
         testo = testo.replace("StrictHostKeyChecking=accept-new", "StrictHostKeyChecking=yes")
         # Archivio remoto in sola aggiunta: lo spazio lo libera il server di backup (borg compact).
         testo = re.sub(r"(?m)^\s*borg compact\s*\n", "", testo)
-        _scrivi(p, testo, 0o750)
+        _scrivi(p, testo, 0o700)
     rc, out = _esegui(f"{SBIN}/eduwisp-backup", "init", timeout=180)
     if rc != 0:
         raise Rifiuto("archivio remoto non inizializzato: " + out)
