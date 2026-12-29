@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Istanza della console dei server (ADR-0044, `eduwisp_console_instance`): solo utenti, registro e console, solo dalle reti di amministrazione; chiavi della console (portate o generate, «reinstalla» cifrata), chiave dei rilasci, cartella delle ISO, elenco dei server da `eduwisp_console_server`, timer di lettura dello stato (5 minuti) e delle operazioni programmate (ogni minuto). Rilascio 1.0.23 con il modulo eduwisp-console, mai installato su scuola o famiglia.
+
 - `eduwisp-backup elenco` e `eduwisp-backup ripristina [BACKUP]`: copia dello stato attuale, manutenzione, ripristino di database, chiavi dell'istanza (`cipher_key`, `secret_key`), `media` e `privato`, migrazioni, verifica, ritorno automatico allo stato di prima. Agente `eduwisp-ripristina` per la console (chiave `ripristina`) e agente di stato v3. / *Backup restore command and console agent.*
 
 - Console, passo 3: agente `eduwisp-reinstalla`, chiave pubblica dei rilasci in `/usr/share/eduwisp/chiave-rilasci.gpg` e chiave «reinstalla». / *Console step 3: reinstall agent and release key.*

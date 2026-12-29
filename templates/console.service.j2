@@ -1,0 +1,38 @@
+# {{ ansible_managed }}
+[Unit]
+Description=EduWISP console — {{ item.descrizione }}
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ eduwisp_user }}
+Group={{ eduwisp_user }}
+WorkingDirectory={{ eduwisp_home }}/project
+Environment=DJANGO_SETTINGS_MODULE=eduwisp_server.settings
+ExecStart={{ eduwisp_home }}/venv/bin/python manage.py {{ item.comando }}
+TimeoutStartSec=30min
+
+# Isolamento (come eduwisp.service): scrive solo nella cartella in memoria della chiave
+# sbloccata e nei dati dell'istanza.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+ReadOnlyPaths={{ eduwisp_home }}
+ReadWritePaths={{ eduwisp_run }}/console {{ eduwisp_var }}

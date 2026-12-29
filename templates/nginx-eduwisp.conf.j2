@@ -43,6 +43,17 @@ upstream {{ eduwisp_service }}_app {
 {% endset %}
 
 {% set applicazione %}
+{% if eduwisp_console | default(false) %}
+    # Console dei server (ADR-0044): solo dalle reti di amministrazione, sempre.
+{% for rete in eduwisp_admin_networks %}
+    allow {{ rete }};
+{% endfor %}
+    deny all;
+    location = /console/accedi/ {
+        limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
+{{ proxy }}
+    }
+{% endif %}
     # Manutenzione durante gli aggiornamenti: 503 se esiste il file "attiva" (upgrade.yml).
     set $eduwisp_manutenzione "";
     if (-f {{ eduwisp_home }}/manutenzione/attiva) {
