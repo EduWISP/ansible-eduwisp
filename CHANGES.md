@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Console: il servizio web parte anche prima che esista la cartella in memoria della chiave sbloccata, e riparte quando viene creata (prima installazione dalla ISO).
+
 - Console: tolte dai server tutte le chiavi della console che non sono quelle attuali, anche dopo una reinstallazione allo stesso indirizzo.
 
 - Console (ADR-0044): quando la console cambia indirizzo, le sue vecchie chiavi vengono tolte dai server.
