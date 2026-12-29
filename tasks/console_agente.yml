@@ -86,10 +86,39 @@
     mode: "0600"
     regexp: "{{ item.value.split()[1] | regex_escape }}"
     line: >-
-      restrict,command="/usr/local/sbin/eduwisp-azione {{ item.key }}",from="{{ eduwisp_console_indirizzo }}"
+      restrict,command="/usr/local/sbin/{{ 'eduwisp-reinstalla' if item.key == 'reinstalla'
+      else 'eduwisp-azione ' ~ item.key }}",from="{{ eduwisp_console_indirizzo }}"
       {{ item.value }}
   loop: "{{ eduwisp_console_chiavi_azioni | dict2items }}"
   loop_control:
     label: "{{ item.key }}"
   # Solo le azioni che hanno senso su questo server: le altre chiavi non entrano (R7).
   when: item.key in eduwisp_console_azioni_previste
+
+# Reinstallazione dalla console (R6, R8): la ISO si accetta solo con la firma dei rilasci.
+- name: Cartella dei file di EduWISP
+  ansible.builtin.file:
+    path: /usr/share/eduwisp
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: "'reinstalla' in eduwisp_console_azioni_previste"
+
+- name: Chiave pubblica dei rilasci di EduWISP, per verificare le ISO
+  ansible.builtin.copy:
+    src: chiave-rilasci.gpg
+    dest: /usr/share/eduwisp/chiave-rilasci.gpg
+    owner: root
+    group: root
+    mode: "0644"
+  when: "'reinstalla' in eduwisp_console_azioni_previste"
+
+- name: Agente di reinstallazione della console
+  ansible.builtin.copy:
+    src: eduwisp-reinstalla
+    dest: /usr/local/sbin/eduwisp-reinstalla
+    owner: root
+    group: root
+    mode: "0755"
+  when: "'reinstalla' in eduwisp_console_azioni_previste"

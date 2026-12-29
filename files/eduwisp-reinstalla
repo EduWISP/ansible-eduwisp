@@ -1,0 +1,179 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Reinstallazione chiesta dalla console EduWISP (ADR-0044; analisi dei rischi R3, R6, R7, R8).
+
+Gira come comando forzato della sola chiave «reinstalla». Dallo standard input legge una riga
+JSON (dimensione della ISO, firma, risposte) e poi la ISO. Verifica la firma con la chiave dei
+rilasci di EduWISP, controlla che le risposte contengano questa macchina, mette ISO e risposte
+in /eduwisp-reinstalla e imposta UN solo avvio (grub-reboot) nell'installatore automatico.
+Il server di backup si rifiuta sempre. Solo libreria standard.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+VERSIONE_AGENTE = 1
+CARTELLA = "/eduwisp-reinstalla"
+PORTACHIAVI = "/usr/share/eduwisp/chiave-rilasci.gpg"
+GRUB = "/etc/grub.d/09_eduwisp_reinstalla"
+VOCE = "eduwisp-reinstalla"
+MASSIMO_TESTATA = 256 * 1024
+MASSIMO_ISO = 4 * 1024**3
+MARGINE = 300 * 1024**2
+
+
+class Rifiuto(Exception):
+    pass
+
+
+def _esegui(*args, timeout=300):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+        return r.returncode, (r.stdout + r.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def leggi_testata(flusso):
+    riga = flusso.readline(MASSIMO_TESTATA + 1)
+    if len(riga) > MASSIMO_TESTATA or not riga.endswith(b"\n"):
+        raise Rifiuto("testata mancante o troppo lunga")
+    try:
+        t = json.loads(riga)
+    except ValueError:
+        raise Rifiuto("testata non valida") from None
+    if not isinstance(t, dict):
+        raise Rifiuto("testata non valida")
+    n, firma, risposte = t.get("dimensione_iso"), t.get("firma"), t.get("risposte")
+    if not isinstance(n, int) or isinstance(n, bool) or not 0 < n <= MASSIMO_ISO:
+        raise Rifiuto("dimensione della ISO non valida")
+    if not isinstance(firma, str) or "BEGIN PGP SIGNATURE" not in firma or len(firma) > 10000:
+        raise Rifiuto("firma della ISO mancante")
+    if not isinstance(risposte, dict):
+        raise Rifiuto("risposte mancanti")
+    return n, firma, risposte
+
+
+def mac_locali():
+    out = set()
+    for nome in os.listdir("/sys/class/net"):
+        if nome == "lo":
+            continue
+        try:
+            with open(f"/sys/class/net/{nome}/address") as f:
+                out.add(f.read().strip().lower())
+        except OSError:
+            pass
+    return out
+
+
+def contiene_questa_macchina(risposte, mac):
+    """Le risposte devono avere una sola macchina con un MAC di questo server."""
+    macchine = risposte.get("macchine")
+    if not isinstance(macchine, dict):
+        return False
+    trovate = 0
+    for m in macchine.values():
+        suoi = m.get("mac", []) if isinstance(m, dict) else []
+        suoi = [suoi] if isinstance(suoi, str) else suoi
+        if {str(x).lower() for x in suoi} & mac:
+            trovate += 1
+    return trovate == 1
+
+
+def voce_grub():
+    iso = f"{CARTELLA}/eduwisp.iso"
+    return f"""#!/bin/sh
+exec tail -n +3 $0
+menuentry 'Reinstallazione EduWISP chiesta dalla console' --id {VOCE} {{
+  insmod part_gpt
+  insmod part_msdos
+  insmod ext2
+  insmod loopback
+  insmod iso9660
+  search --no-floppy --set=root --file {iso}
+  loopback loop {iso}
+  linux (loop)/live/vmlinuz boot=live findiso={iso} toram noprompt eduwisp.installer eduwisp.reinstalla quiet
+  initrd (loop)/live/initrd.img
+}}
+"""
+
+
+def controlli_iniziali():
+    if os.path.isdir("/etc/eduwisp-backup"):
+        raise Rifiuto("il server di backup non si reinstalla dalla console")
+    rc, sorgente = _esegui("findmnt", "-no", "SOURCE", "/")
+    rc2, tipo = _esegui("lsblk", "-no", "TYPE", sorgente.strip())
+    if rc or rc2 or tipo.strip().splitlines()[:1] != ["part"]:
+        raise Rifiuto("la partizione di sistema non è una partizione semplice: serve la chiavetta")
+    if not os.path.exists(PORTACHIAVI):
+        raise Rifiuto("manca la chiave dei rilasci per verificare la ISO")
+
+
+def ricevi(flusso, n, destinazione):
+    with open(destinazione, "wb") as f:
+        rimasti = n
+        while rimasti:
+            pezzo = flusso.read(min(rimasti, 1024 * 1024))
+            if not pezzo:
+                raise Rifiuto("ISO incompleta")
+            f.write(pezzo)
+            rimasti -= len(pezzo)
+
+
+def reinstalla(flusso):
+    controlli_iniziali()
+    n, firma, risposte = leggi_testata(flusso)
+    if not contiene_questa_macchina(risposte, mac_locali()):
+        raise Rifiuto("le risposte non contengono questa macchina (nessun MAC corrisponde)")
+    shutil.rmtree(CARTELLA, ignore_errors=True)
+    os.makedirs(CARTELLA, mode=0o700)
+    if shutil.disk_usage(CARTELLA).free < n + MARGINE:
+        shutil.rmtree(CARTELLA, ignore_errors=True)
+        raise Rifiuto("spazio insufficiente nella partizione di sistema")
+    iso = f"{CARTELLA}/eduwisp.iso"
+    try:
+        ricevi(flusso, n, iso)
+        with open(f"{iso}.asc", "w") as f:
+            f.write(firma)
+        rc, testo = _esegui("gpgv", "--keyring", PORTACHIAVI, f"{iso}.asc", iso)
+        if rc:
+            raise Rifiuto("firma della ISO non valida: " + testo[-200:])
+        fd = os.open(f"{CARTELLA}/eduwisp.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(risposte, f, ensure_ascii=False)
+        with open(GRUB, "w") as f:
+            f.write(voce_grub())
+        os.chmod(GRUB, 0o755)
+        for comando in (("update-grub",), ("grub-reboot", VOCE)):
+            rc, testo = _esegui(*comando)
+            if rc:
+                raise Rifiuto(f"{comando[0]} non riuscito: " + testo[-200:])
+    except BaseException:
+        shutil.rmtree(CARTELLA, ignore_errors=True)
+        if os.path.exists(GRUB):
+            os.remove(GRUB)
+            _esegui("update-grub")
+        _esegui("grub-editenv", "-", "unset", "next_entry")
+        raise
+    _esegui("systemd-run", "--on-active=20", "--unit", "eduwisp-reinstalla-riavvio",
+            "/usr/bin/systemctl", "reboot")
+    return {"esito": "avviata", "messaggio": "ISO verificata, riavvio nell'installatore fra 20 secondi"}
+
+
+if __name__ == "__main__":
+    # Comando forzato: nessun argomento, SSH_ORIGINAL_COMMAND ignorato.
+    try:
+        if len(sys.argv) > 1:
+            raise Rifiuto("eduwisp-reinstalla non accetta argomenti")
+        r = reinstalla(sys.stdin.buffer)
+    except Rifiuto as e:
+        r = {"esito": "errore", "messaggio": str(e)}
+    r = {"agente": VERSIONE_AGENTE, "azione": "reinstalla", **r}
+    json.dump(r, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    sys.exit(0 if r["esito"] == "avviata" else 1)
