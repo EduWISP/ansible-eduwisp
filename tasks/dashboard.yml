@@ -49,7 +49,7 @@
         owner: root
         group: "{{ eduwisp_user }}"
         mode: "0640"
-      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina, gestione-proxy, gestione-certificato]
       no_log: true
 
     - name: Chiavi pubbliche
@@ -59,7 +59,7 @@
         owner: root
         group: "{{ eduwisp_user }}"
         mode: "0644"
-      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina, gestione-proxy, gestione-certificato]
 
     - name: Password della chiave «reinstalla» (solo root)
       ansible.builtin.copy:
@@ -79,7 +79,7 @@
           ssh-keygen -q -t ed25519 -N "" -C "eduwisp-dashboard-{{ item }}"
           -f {{ eduwisp_etc }}/dashboard/chiave-{{ item }}
         creates: "{{ eduwisp_etc }}/dashboard/chiave-{{ item }}"
-      loop: [stato, aggiorna, backup, certificato, ripristina]
+      loop: [stato, aggiorna, backup, certificato, ripristina, gestione-proxy, gestione-certificato]
 
     - name: Chiave «reinstalla» cifrata con una password casuale (R5)
       # La password non passa mai sulla riga di comando: la legge Python da un file solo root.
@@ -111,13 +111,13 @@
         owner: root
         group: "{{ eduwisp_user }}"
         mode: "0640"
-      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina, gestione-proxy, gestione-certificato]
 
     - name: Chiavi pubbliche leggibili
       ansible.builtin.file:
         path: "{{ eduwisp_etc }}/dashboard/chiave-{{ item }}.pub"
         mode: "0644"
-      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina, gestione-proxy, gestione-certificato]
 
 - name: Cartella delle ISO firmate
   ansible.builtin.file:

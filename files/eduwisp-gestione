@@ -1,0 +1,141 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Funzioni del pannello di gestione chieste dalla dashboard (ADR-0044, modifica «tutto dalla
+dashboard»; analisi dei rischi R3, R5, R7).
+
+Gira come comando forzato: ogni chiave della dashboard è legata a UNA funzione, scritta nel
+comando forzato (``eduwisp-gestione proxy`` o ``eduwisp-gestione certificato``). La richiesta
+arriva come una riga JSON sull'ingresso. Non fa niente da sé: passa la richiesta agli stessi
+servizi privilegiati del pannello (eduwisp-proxy.path, eduwisp-cert.path), che la controllano
+e la applicano, così pannello e dashboard hanno una sola logica. Stampa un solo JSON.
+Solo libreria standard.
+"""
+
+import json
+import os
+import re
+import secrets
+import sys
+import time
+
+VERSIONE_AGENTE = 1
+CARTELLA = os.environ.get("EDUWISP_GESTIONE_CONF", "/etc/eduwisp-management")
+SITI = os.environ.get("EDUWISP_SITI_PROXY", "/etc/eduwisp-proxy/sites.json")
+MASSIMO = 65536
+ATTESA = {"proxy": 60, "certificato": 170}
+NOME_SITO = re.compile(r"\A[a-z0-9][a-z0-9_]{0,62}\Z")
+EMAIL = re.compile(r"\A[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}\Z")
+
+
+class Rifiuto(Exception):
+    pass
+
+
+def _risposta(funzione, esito, **campi):
+    return {"azione": "gestione", "funzione": funzione, "versione": VERSIONE_AGENTE, "esito": esito, **campi}
+
+
+def _leggi_siti():
+    try:
+        with open(SITI) as f:
+            siti = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return siti if isinstance(siti, list) else []
+
+
+def _attendi(nome, req, attesa):
+    """Scrive la richiesta per il servizio del pannello e aspetta il suo esito."""
+    richiesta = f"{CARTELLA}/{nome}-request.json"
+    risultato = f"{CARTELLA}/{nome}-result.json"
+    if not os.path.isdir(CARTELLA):
+        raise Rifiuto("su questo server non c'è il pannello di gestione")
+    try:
+        os.unlink(risultato)
+    except OSError:
+        pass
+    tmp = richiesta + ".tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(req, f)
+    os.replace(tmp, richiesta)
+    scadenza = time.time() + attesa
+    while time.time() < scadenza:
+        try:
+            with open(risultato) as f:
+                r = json.load(f)
+            if str(r.get("id")) == req["id"]:
+                return bool(r.get("ok")), str(r.get("messaggio", ""))[:500]
+        except (OSError, ValueError):
+            pass
+        time.sleep(1)
+    return False, "il server non ha ancora finito: guarda di nuovo tra poco"
+
+
+def proxy(dati):
+    comando = dati.get("comando")
+    if comando == "elenco":
+        return _risposta("proxy", "elenco", siti=_leggi_siti())
+    siti = _leggi_siti()
+    if comando == "rimuovi":
+        nome = str(dati.get("name", ""))
+        nuovi = [s for s in siti if s.get("name") != nome]
+        if len(nuovi) == len(siti):
+            raise Rifiuto("sito inesistente")
+    elif comando == "aggiungi":
+        s = dati.get("sito")
+        if not isinstance(s, dict) or not NOME_SITO.match(str(s.get("name", ""))):
+            raise Rifiuto("nome del sito non valido")
+        if any(x.get("name") == s["name"] for x in siti):
+            raise Rifiuto("esiste già un sito con questo nome")
+        nuovi = siti + [{k: s[k] for k in ("name", "domains", "address", "port") if k in s}]
+    else:
+        raise Rifiuto("comando non previsto")
+    # Nomi, domini, indirizzi e porte li controlla il servizio del pannello (gen.valida).
+    ok, messaggio = _attendi("proxy", {"id": secrets.token_urlsafe(12), "siti": nuovi}, ATTESA["proxy"])
+    return _risposta("proxy", "fatta" if ok else "errore", messaggio=messaggio, siti=_leggi_siti())
+
+
+def certificato(dati):
+    comando = dati.get("comando")
+    if comando == "rinnova":
+        req = {"metodo": "rinnova"}
+    elif comando == "letsencrypt":
+        email = str(dati.get("email", "")).strip()
+        if not EMAIL.match(email):
+            raise Rifiuto("email non valida")
+        req = {"metodo": "http01", "email": email}
+    else:
+        raise Rifiuto("comando non previsto")
+    req["id"] = secrets.token_urlsafe(12)
+    ok, messaggio = _attendi("cert", req, ATTESA["certificato"])
+    return _risposta("certificato", "fatta" if ok else "errore", messaggio=messaggio)
+
+
+FUNZIONI = {"proxy": proxy, "certificato": certificato}
+
+
+def esegui(argv, ingresso):
+    funzione = argv[1] if len(argv) == 2 else ""
+    if funzione not in FUNZIONI:
+        return _risposta(funzione, "errore", messaggio="funzione non prevista")
+    riga = ingresso.readline(MASSIMO)
+    try:
+        dati = json.loads(riga)
+        if not isinstance(dati, dict):
+            raise ValueError
+    except ValueError:
+        return _risposta(funzione, "errore", messaggio="richiesta non valida")
+    try:
+        return FUNZIONI[funzione](dati)
+    except Rifiuto as e:
+        return _risposta(funzione, "rifiutata", messaggio=str(e))
+    except OSError as e:
+        return _risposta(funzione, "errore", messaggio=str(e)[:300])
+
+
+if __name__ == "__main__":
+    r = esegui(sys.argv, sys.stdin)
+    json.dump(r, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    sys.exit(0 if r["esito"] in ("elenco", "fatta") else 1)

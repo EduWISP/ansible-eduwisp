@@ -327,4 +327,4 @@ eduwisp_dashboard_indirizzo: ""
 # { aggiorna: "ssh-ed25519 AAAA… dashboard-aggiorna" }. Vuoto = nessuna azione dalla dashboard.
 eduwisp_dashboard_chiavi_azioni: {}
 # Azioni che hanno senso su questo tipo di server (copia di eduwisp-dashboard/agente/eduwisp-azione).
-eduwisp_dashboard_azioni_previste: [aggiorna, backup, certificato, reinstalla, ripristina]
+eduwisp_dashboard_azioni_previste: [aggiorna, backup, certificato, reinstalla, ripristina, gestione-certificato]
