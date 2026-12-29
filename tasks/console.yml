@@ -137,6 +137,8 @@
 - name: Crea la cartella in memoria
   ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/{{ eduwisp_instance }}-console.conf
   when: eduwisp_console_tmpfiles.changed
+  # Il servizio web la vede scrivibile solo se c'era già quando è partito.
+  notify: Riavvia eduwisp
 
 - name: Script dell'elenco dei server
   ansible.builtin.template:

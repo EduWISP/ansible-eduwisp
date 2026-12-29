@@ -29,13 +29,17 @@
     group: root
     mode: "0755"
 
-- name: Via le chiavi di una console che ha cambiato indirizzo
-  # Quando la console passa su un'altra macchina le sue vecchie chiavi non devono restare valide.
+- name: Via le chiavi della console che non sono più quelle attuali
+  # Console spostata o reinstallata: le chiavi vecchie non devono restare valide.
+  vars:
+    eduwisp_console_chiavi_attuali: >-
+      {{ ([eduwisp_console_chiave_stato] + (eduwisp_console_chiavi_azioni.values() | list))
+         | select | map('split') | map(attribute=1) | map('regex_escape') | join('|') }}
   ansible.builtin.lineinfile:
     path: /root/.ssh/authorized_keys
-    regexp: '^restrict,command="/usr/local/sbin/eduwisp-(stato|azione|reinstalla|ripristina)[^"]*",from="(?!{{ eduwisp_console_indirizzo | regex_escape }}")'
+    regexp: '^restrict,command="/usr/local/sbin/eduwisp-(stato|azione|reinstalla|ripristina)[^"]*",from="[^"]*" (?!\S+ ({{ eduwisp_console_chiavi_attuali }})( |$))'
     state: absent
-  when: eduwisp_console_indirizzo | length > 0
+  when: eduwisp_console_indirizzo | length > 0 and eduwisp_console_chiave_stato | length > 0
 
 - name: Chiave della console legata al solo comando di stato
   ansible.builtin.lineinfile:
