@@ -21,7 +21,7 @@ INSTALLED_APPS = [
 {% if eduwisp_devices | default(true) %}
     "eduwisp_devices",
 {% endif %}
-{% if eduwisp_portal %}
+{% if eduwisp_portal or eduwisp_console | default(false) %}
     "eduwisp_audit",
 {% endif %}
 {% if eduwisp_apps %}
@@ -38,6 +38,9 @@ INSTALLED_APPS = [
 {% endif %}
 {% if eduwisp_family %}
     "eduwisp_family",
+{% endif %}
+{% if eduwisp_console | default(false) %}
+    "eduwisp_console",
 {% endif %}
     "rest_framework",
     "django.contrib.admin",
@@ -119,7 +122,16 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # App consentite nella policy dei dispositivi (ADR-0019).
 EDUWISP_POLICY_PROVIDERS = ["eduwisp_apps.policy.provide"]
 {% endif %}
-{% if eduwisp_portal %}
+{% if eduwisp_console | default(false) %}
+# Console dei server (ADR-0044): accesso con password e codice di verifica, chiavi e ISO qui.
+LOGIN_URL = "eduwisp_console:accedi"
+LOGIN_REDIRECT_URL = "/console/"
+EDUWISP_CONSOLE_CHIAVI = "{{ eduwisp_etc }}/console"
+EDUWISP_CONSOLE_CHIAVE_STATO = "{{ eduwisp_etc }}/console/chiave-stato"
+EDUWISP_CONSOLE_ISO = "{{ eduwisp_var }}/iso"
+EDUWISP_CONSOLE_TEMPORANEI = "/run/{{ eduwisp_instance }}-console"
+EDUWISP_CONSOLE_PORTACHIAVI = "/usr/share/eduwisp/chiave-rilasci.gpg"
+{% elif eduwisp_portal %}
 LOGIN_URL = "eduwisp_portal:accedi"
 LOGIN_REDIRECT_URL = "/"
 {% elif eduwisp_platform_web_2fa | default(false) %}

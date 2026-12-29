@@ -39,7 +39,7 @@ CapabilityBoundingSet=
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 ReadOnlyPaths={{ eduwisp_home }}
-ReadWritePaths={{ eduwisp_run }} {{ eduwisp_home }}/media {{ eduwisp_var }}/privato
+ReadWritePaths={{ eduwisp_run }} {{ eduwisp_home }}/media {{ eduwisp_var }}/privato{{ (' /run/' ~ eduwisp_instance ~ '-console') if eduwisp_console_instance | bool else '' }}
 
 [Install]
 WantedBy=multi-user.target

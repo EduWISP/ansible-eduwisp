@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Istanza della console dei server (ADR-0044, analisi dei rischi R1-R10): chiavi SSH della
+# console, firma dei rilasci, cartella delle ISO, elenco dei server e timer di lettura dello
+# stato e delle operazioni programmate. Solo dalla rete locale (nginx e firewall).
+- name: La console si raggiunge solo dalle reti di amministrazione
+  ansible.builtin.assert:
+    that:
+      - eduwisp_admin_networks | length > 0
+      - eduwisp_console_indirizzo | length == 0
+    fail_msg: >-
+      La console richiede eduwisp_admin_networks e non gestisce sé stessa
+      (eduwisp_console_indirizzo vuoto sulla macchina della console).
+    quiet: true
+
+- name: Programmi della console
+  ansible.builtin.apt:
+    name: [openssh-client, gpgv]
+    state: present
+
+- name: Cartella della chiave dei rilasci
+  ansible.builtin.file:
+    path: /usr/share/eduwisp
+    state: directory
+    mode: "0755"
+
+- name: Chiave pubblica dei rilasci, per verificare le ISO
+  ansible.builtin.copy:
+    src: chiave-rilasci.gpg
+    dest: /usr/share/eduwisp/chiave-rilasci.gpg
+    mode: "0644"
+
+- name: Cartella delle chiavi della console
+  ansible.builtin.file:
+    path: "{{ eduwisp_etc }}/console"
+    state: directory
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0750"
+
+- name: Chiavi già esistenti portate dal controllore
+  when: eduwisp_console_chiavi_da | length > 0
+  block:
+    - name: Chiavi private
+      ansible.builtin.copy:
+        src: "{{ eduwisp_console_chiavi_da }}/chiave-{{ item }}"
+        dest: "{{ eduwisp_etc }}/console/chiave-{{ item }}"
+        owner: root
+        group: "{{ eduwisp_user }}"
+        mode: "0640"
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+      no_log: true
+
+    - name: Chiavi pubbliche
+      ansible.builtin.copy:
+        src: "{{ eduwisp_console_chiavi_da }}/chiave-{{ item }}.pub"
+        dest: "{{ eduwisp_etc }}/console/chiave-{{ item }}.pub"
+        owner: root
+        group: "{{ eduwisp_user }}"
+        mode: "0644"
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+
+    - name: Password della chiave «reinstalla» (solo root)
+      ansible.builtin.copy:
+        src: "{{ eduwisp_console_chiavi_da }}/password-chiave-reinstalla"
+        dest: "{{ eduwisp_etc }}/console/password-chiave-reinstalla"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+- name: Chiavi generate qui, se mancano
+  when: eduwisp_console_chiavi_da | length == 0
+  block:
+    - name: Chiavi senza password (stato e azioni)
+      ansible.builtin.command:
+        cmd: >-
+          ssh-keygen -q -t ed25519 -N "" -C "eduwisp-console-{{ item }}"
+          -f {{ eduwisp_etc }}/console/chiave-{{ item }}
+        creates: "{{ eduwisp_etc }}/console/chiave-{{ item }}"
+      loop: [stato, aggiorna, backup, certificato, ripristina]
+
+    - name: Chiave «reinstalla» cifrata con una password casuale (R5)
+      # La password non passa mai sulla riga di comando: la legge Python da un file solo root.
+      ansible.builtin.shell: |
+        set -eu
+        umask 077
+        d={{ eduwisp_etc }}/console
+        openssl rand -base64 24 > "$d/password-chiave-reinstalla"
+        {{ eduwisp_home }}/venv/bin/python - "$d" <<'PY'
+        import sys
+        from pathlib import Path
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        d = Path(sys.argv[1])
+        pw = (d / "password-chiave-reinstalla").read_text().strip().encode()
+        k = Ed25519PrivateKey.generate()
+        (d / "chiave-reinstalla").write_bytes(k.private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+            serialization.BestAvailableEncryption(pw)))
+        pub = k.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH)
+        (d / "chiave-reinstalla.pub").write_bytes(pub + b" eduwisp-console-reinstalla\n")
+        PY
+      args:
+        creates: "{{ eduwisp_etc }}/console/chiave-reinstalla"
+
+    - name: Permessi delle chiavi
+      ansible.builtin.file:
+        path: "{{ eduwisp_etc }}/console/chiave-{{ item }}"
+        owner: root
+        group: "{{ eduwisp_user }}"
+        mode: "0640"
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+
+    - name: Chiavi pubbliche leggibili
+      ansible.builtin.file:
+        path: "{{ eduwisp_etc }}/console/chiave-{{ item }}.pub"
+        mode: "0644"
+      loop: [stato, aggiorna, backup, certificato, reinstalla, ripristina]
+
+- name: Cartella delle ISO firmate
+  ansible.builtin.file:
+    path: "{{ eduwisp_var }}/iso"
+    state: directory
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0750"
+
+- name: Cartella in memoria per la chiave sbloccata (fuori da quella del servizio web, che si svuota a ogni riavvio)
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/{{ eduwisp_instance }}-console.conf
+    content: "d /run/{{ eduwisp_instance }}-console 0700 {{ eduwisp_user }} {{ eduwisp_user }} -\n"
+    mode: "0644"
+  register: eduwisp_console_tmpfiles
+
+- name: Crea la cartella in memoria
+  ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/{{ eduwisp_instance }}-console.conf
+  when: eduwisp_console_tmpfiles.changed
+
+- name: Script dell'elenco dei server
+  ansible.builtin.template:
+    src: console_server.py.j2
+    dest: "{{ eduwisp_home }}/project/console_server.py"
+    owner: root
+    group: "{{ eduwisp_user }}"
+    mode: "0640"
+
+- name: Elenco dei server gestiti
+  become: true
+  become_user: "{{ eduwisp_user }}"
+  ansible.builtin.shell: "{{ eduwisp_home }}/venv/bin/python manage.py shell < console_server.py"
+  args:
+    chdir: "{{ eduwisp_home }}/project"
+  register: eduwisp_console_elenco
+  changed_when: "'invariato' not in eduwisp_console_elenco.stdout"
+
+- name: Servizi della console (lettura dello stato e operazioni programmate)
+  ansible.builtin.template:
+    src: console.service.j2
+    dest: /etc/systemd/system/{{ eduwisp_instance }}-console-{{ item.nome }}.service
+    mode: "0644"
+  loop: &console_lavori
+    - {nome: stato, comando: leggi_stato, ogni: "*:0/5", descrizione: "lettura dello stato dei server"}
+    - {nome: programmate, comando: esegui_reinstallazioni, ogni: "*:*:00", descrizione: "reinstallazioni e ripristini programmati"}
+
+- name: Timer della console
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/{{ eduwisp_instance }}-console-{{ item.nome }}.timer
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=EduWISP console — {{ item.descrizione }}
+
+      [Timer]
+      OnCalendar={{ item.ogni }}
+      AccuracySec=5s
+      Persistent=false
+
+      [Install]
+      WantedBy=timers.target
+  loop: *console_lavori
+
+- name: Avvia i timer della console
+  ansible.builtin.systemd:
+    name: "{{ eduwisp_instance }}-console-{{ item.nome }}.timer"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: *console_lavori

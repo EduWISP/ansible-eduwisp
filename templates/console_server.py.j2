@@ -1,0 +1,32 @@
+# {{ ansible_managed }}
+# Elenco dei server della console (ADR-0044) dalla variabile eduwisp_console_server.
+# Aggiunge e aggiorna; un server tolto dall'elenco resta, ma disattivato (lo storico rimane).
+import json
+
+from eduwisp_console.models import Server
+
+voluti = json.loads({{ eduwisp_console_server | to_json | to_json }})
+cambiati = 0
+for v in voluti:
+    campi = {
+        "indirizzo": v["indirizzo"],
+        "porta": int(v.get("porta", 2400)),
+        "ruolo": v["ruolo"],
+        "chiave_host": v["chiave_host"],
+        "attivo": True,
+    }
+    s, nuovo = Server.objects.get_or_create(nome=v["nome"], defaults=campi)
+    if nuovo:
+        s.full_clean()
+        cambiati += 1
+        continue
+    diversi = {k: x for k, x in campi.items() if getattr(s, k) != x}
+    if diversi:
+        for k, x in diversi.items():
+            setattr(s, k, x)
+        s.full_clean()
+        s.save()
+        cambiati += 1
+nomi = [v["nome"] for v in voluti]
+cambiati += Server.objects.filter(attivo=True).exclude(nome__in=nomi).update(attivo=False)
+print("aggiornati" if cambiati else "invariato")
