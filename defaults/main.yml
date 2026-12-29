@@ -312,3 +312,8 @@ eduwisp_suricata_log_days: 30
 # rete di amministrazione. Vuote = nessun accesso. Copia di eduwisp-console/agente/eduwisp-stato.
 eduwisp_console_chiave_stato: ""
 eduwisp_console_indirizzo: ""
+# Chiavi pubbliche delle azioni della console, una per azione (R5), per esempio
+# { aggiorna: "ssh-ed25519 AAAA… console-aggiorna" }. Vuoto = nessuna azione dalla console.
+eduwisp_console_chiavi_azioni: {}
+# Azioni che hanno senso su questo tipo di server (copia di eduwisp-console/agente/eduwisp-azione).
+eduwisp_console_azioni_previste: [aggiorna, backup, certificato]

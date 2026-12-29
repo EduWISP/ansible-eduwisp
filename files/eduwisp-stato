@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-VERSIONE_AGENTE = 1
+VERSIONE_AGENTE = 2
 FS_REALI = {"ext4", "xfs", "btrfs", "vfat", "zfs"}
 
 
@@ -92,9 +92,26 @@ def backup(units_testo):
             if "=" in x
         )
         out.append(
-            {"unita": unit, "esito": p.get("Result", ""), "fine": p.get("ExecMainExitTimestamp", "")}
+            {
+                "unita": unit,
+                "esito": p.get("Result", ""),
+                "fine": p.get("ExecMainExitTimestamp", ""),
+            }
         )
     return out[:20]
+
+
+def ultimo_aggiornamento():
+    """Esito dell'ultimo aggiornamento chiesto dalla console, scritto dall'unità alla fine."""
+    attivo = _esegui(
+        "systemctl", "show", "eduwisp-console-aggiorna.service", "-p", "ActiveState", "--value"
+    ).strip()
+    if attivo in ("activating", "active"):
+        return {"esito": "in corso", "fine": ""}
+    parti = _leggi("/var/lib/eduwisp-console/aggiorna").split(" ", 1)
+    if not parti[0]:
+        return {}
+    return {"esito": parti[0], "fine": parti[1] if len(parti) > 1 else ""}
 
 
 def certificati(nginx_testo):
@@ -149,8 +166,11 @@ def stato():
         ),
         "certificati": certificati(nginx_testo()),
         "lynis": lynis(_leggi("/var/log/lynis-report.dat", righe=5000)),
-        "aggiornamenti": aggiornamenti(_esegui("apt-get", "-s", "-o", "Debug::NoLocking=1", "upgrade", timeout=60)),
+        "aggiornamenti": aggiornamenti(
+            _esegui("apt-get", "-s", "-o", "Debug::NoLocking=1", "upgrade", timeout=60)
+        ),
         "riavvio_richiesto": os.path.exists("/run/reboot-required"),
+        "ultimo_aggiornamento": ultimo_aggiornamento(),
         "letto_il": int(time.time()),
     }
 

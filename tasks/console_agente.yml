@@ -6,10 +6,20 @@
 - name: Chiave e indirizzo della console vanno impostati insieme
   ansible.builtin.assert:
     that: >-
-      (eduwisp_console_chiave_stato | length == 0) or
+      (eduwisp_console_chiave_stato | length == 0 and eduwisp_console_chiavi_azioni | length == 0) or
       (eduwisp_console_indirizzo is match('^(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9.]+$'))
     fail_msg: "eduwisp_console_indirizzo deve essere un indirizzo privato della rete di amministrazione."
-  when: eduwisp_console_chiave_stato | length > 0
+  when: eduwisp_console_chiave_stato | length > 0 or eduwisp_console_chiavi_azioni | length > 0
+
+- name: Ogni azione ha la sua chiave, diversa da quella di stato e dalle altre (R5)
+  ansible.builtin.assert:
+    that:
+      - (eduwisp_console_chiavi_azioni.values() | map('split') | map(attribute=1) | unique | length)
+        == (eduwisp_console_chiavi_azioni | length)
+      - eduwisp_console_chiave_stato | length == 0 or
+        (eduwisp_console_chiave_stato.split()[1] not in (eduwisp_console_chiavi_azioni.values() | join(' ')))
+    fail_msg: "Chiavi delle azioni non valide: serve una chiave diversa per ogni azione."
+  when: eduwisp_console_chiavi_azioni | length > 0
 
 - name: Agente di stato della console
   ansible.builtin.copy:
@@ -31,3 +41,55 @@
       restrict,command="/usr/local/sbin/eduwisp-stato",from="{{ eduwisp_console_indirizzo }}"
       {{ eduwisp_console_chiave_stato }}
   when: eduwisp_console_chiave_stato | length > 0
+
+- name: Agente delle azioni della console
+  ansible.builtin.copy:
+    src: eduwisp-azione
+    dest: /usr/local/sbin/eduwisp-azione
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Unità per l'aggiornamento dei pacchetti chiesto dalla console
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/eduwisp-console-aggiorna.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Aggiornamento dei pacchetti chiesto dalla console EduWISP
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      Type=oneshot
+      Nice=10
+      ExecStart=/usr/bin/apt-get update -q
+      ExecStart=/usr/bin/unattended-upgrade
+      StateDirectory=eduwisp-console
+      # systemd dimentica l'esito a fine unità: lo scriviamo per l'agente di stato.
+      ExecStopPost=/bin/sh -c 'echo "$SERVICE_RESULT $(date "+%%Y-%%m-%%d %%H:%%M")" > /var/lib/eduwisp-console/aggiorna'
+  register: eduwisp_console_unita
+
+- name: Rilettura delle unità di systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: eduwisp_console_unita is changed
+
+- name: Chiavi delle azioni, ognuna legata alla sua sola azione
+  ansible.builtin.lineinfile:
+    path: /root/.ssh/authorized_keys
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+    regexp: "{{ item.value.split()[1] | regex_escape }}"
+    line: >-
+      restrict,command="/usr/local/sbin/eduwisp-azione {{ item.key }}",from="{{ eduwisp_console_indirizzo }}"
+      {{ item.value }}
+  loop: "{{ eduwisp_console_chiavi_azioni | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  # Solo le azioni che hanno senso su questo server: le altre chiavi non entrano (R7).
+  when: item.key in eduwisp_console_azioni_previste
