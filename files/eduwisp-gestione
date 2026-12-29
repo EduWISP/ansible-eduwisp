@@ -5,17 +5,23 @@
 dashboard»; analisi dei rischi R3, R5, R7).
 
 Gira come comando forzato: ogni chiave della dashboard è legata a UNA funzione, scritta nel
-comando forzato (``eduwisp-gestione proxy`` o ``eduwisp-gestione certificato``). La richiesta
-arriva come una riga JSON sull'ingresso. Non fa niente da sé: passa la richiesta agli stessi
-servizi privilegiati del pannello (eduwisp-proxy.path, eduwisp-cert.path), che la controllano
-e la applicano, così pannello e dashboard hanno una sola logica. Stampa un solo JSON.
+comando forzato (``eduwisp-gestione proxy``, ``certificato``, ``backup`` o ``collega``). La
+richiesta arriva come una riga JSON sull'ingresso. Proxy e certificato non fanno niente da sé:
+passano la richiesta agli stessi servizi privilegiati del pannello (eduwisp-proxy.path,
+eduwisp-cert.path), così pannello e dashboard hanno una sola logica. ``backup`` (sul server di
+backup) aggiunge o toglie l'accesso di un server; ``collega`` (sul server da collegare) prepara la
+sua chiave e il certificato dei log, poi punta archivio e log al backup. Stampa un solo JSON.
 Solo libreria standard.
 """
 
 import json
 import os
+import pwd
 import re
 import secrets
+import shlex
+import socket
+import subprocess
 import sys
 import time
 
@@ -25,6 +31,20 @@ SITI = os.environ.get("EDUWISP_SITI_PROXY", "/etc/eduwisp-proxy/sites.json")
 MASSIMO = 65536
 ATTESA = {"proxy": 60, "certificato": 170}
 NOME_SITO = re.compile(r"\A[a-z0-9][a-z0-9_]{0,62}\Z")
+BK = os.environ.get("EDUWISP_BACKUP_CONF", "/etc/eduwisp-backup")
+BK_RADICE = os.environ.get("EDUWISP_BACKUP_RADICE", "/srv/borg")
+BK_UTENTE = "borg"
+BK_RSYSLOG = os.environ.get("EDUWISP_BACKUP_RSYSLOG", "/etc/rsyslog.d/50-eduwisp-ricevi.conf")
+BK_NFT = os.environ.get("EDUWISP_BACKUP_NFT", "/etc/nftables.d/eduwisp-dashboard.nft")
+LOG_CERT = os.environ.get("EDUWISP_LOG_CERT", "/etc/rsyslog-eduwisp")
+SSH_DIR = os.environ.get("EDUWISP_SSH_ROOT", "/root/.ssh")
+SBIN = os.environ.get("EDUWISP_SBIN", "/usr/local/sbin")
+RSYSLOG_CONF = os.environ.get("EDUWISP_RSYSLOG_CONF", "/etc/rsyslog.conf")
+NOME_SERVER = re.compile(r"\A(?=.{1,253}\Z)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\Z")
+INDIRIZZO = re.compile(r"\A(\d{1,3}(\.\d{1,3}){3}|[0-9a-f:]{2,39})\Z")
+CHIAVE_SSH = re.compile(r"\Assh-ed25519 [A-Za-z0-9+/]{68}(=){0,2}( [A-Za-z0-9@._-]{1,100})?\Z")
+IMPRONTA = re.compile(r"\ASHA256(:[0-9A-F]{2}){32}\Z")
+QUOTA = re.compile(r"\A[1-9][0-9]{0,4}G\Z")
 EMAIL = re.compile(r"\A[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}\Z")
 
 
@@ -112,7 +132,254 @@ def certificato(dati):
     return _risposta("certificato", "fatta" if ok else "errore", messaggio=messaggio)
 
 
-FUNZIONI = {"proxy": proxy, "certificato": certificato}
+def _scrivi(percorso, testo, modo=0o644):
+    tmp = percorso + ".tmp"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, modo), "w") as f:
+        f.write(testo)
+    os.chmod(tmp, modo)
+    os.replace(tmp, percorso)
+
+
+def _leggi_json(percorso, vuoto):
+    try:
+        with open(percorso) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return vuoto
+
+
+def _esegui(*args, timeout=120):
+    r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+    return r.returncode, (r.stdout + r.stderr).strip()[-400:]
+
+
+def _impronta_log():
+    cert = f"{LOG_CERT}/certificato.pem"
+    rc, out = _esegui("openssl", "x509", "-in", cert, "-noout", "-fingerprint", "-sha256")
+    if rc != 0 or "=" not in out:
+        raise Rifiuto("certificato dei log non leggibile")
+    return "SHA256:" + out.split("=", 1)[1].strip().upper()
+
+
+# --- Sul server di backup: chi può scrivere il proprio archivio e mandare i log ---------------
+
+
+def _riga_chiave(c):
+    return (
+        f'command="borg serve --append-only --restrict-to-repository {BK_RADICE}/repos/{c["name"]} '
+        f'--storage-quota {c["quota"]}",restrict,from="{c["address"]}" {c["key"]}'
+    )
+
+
+def _applica_backup(dash, vecchi):
+    """Scrive chiavi, impronte dei log e firewall per i server aggiunti dalla dashboard."""
+    chiavi = f"{BK_RADICE}/.ssh/authorized_keys"
+    try:
+        with open(chiavi) as f:
+            righe = f.read().splitlines()
+    except OSError:
+        righe = []
+    togli = {v["key"] for v in vecchi}
+    righe = [r for r in righe if not any(r.endswith(" " + k) for k in togli)]
+    righe += [_riga_chiave(c) for c in dash]
+    u = pwd.getpwnam(BK_UTENTE)
+    _scrivi(chiavi, "\n".join(righe) + "\n", 0o600)
+    os.chown(chiavi, u.pw_uid, u.pw_gid)
+    with open(BK_RSYSLOG) as f:
+        conf = f.read()
+    m = re.search(r"PermittedPeer=\[([^\]]*)\]", conf)
+    if not m:
+        raise Rifiuto("configurazione dei log del backup non riconosciuta")
+    impronte = [x.strip().strip('"') for x in m.group(1).split(",") if x.strip()]
+    impronte = [x for x in impronte if x not in {v["log_fingerprint"] for v in vecchi}]
+    impronte += [c["log_fingerprint"] for c in dash if c["log_fingerprint"] not in impronte]
+    nuova = conf[: m.start()] + "PermittedPeer=[" + ", ".join(f'"{x}"' for x in impronte) + "]" + conf[m.end() :]
+    _scrivi(BK_RSYSLOG + ".nuovo", nuova)
+    rc, out = _esegui("rsyslogd", "-N1", "-f", BK_RSYSLOG + ".nuovo")
+    os.unlink(BK_RSYSLOG + ".nuovo")
+    if rc != 0:
+        raise Rifiuto("la nuova configurazione dei log non è valida: " + out)
+    _scrivi(BK_RSYSLOG, nuova)
+    righe = ["# Gestito dalla dashboard (eduwisp-gestione backup): server aggiunti da lì."]
+    for c in dash:
+        v6 = ":" in c["address"]
+        righe.append(f"add element inet filter autorizzati_{'v6' if v6 else 'v4'} {{ {c['address']} }}")
+        righe.append(f"add element inet filter log_dashboard_{'v6' if v6 else 'v4'} {{ {c['address']} }}")
+    os.makedirs(os.path.dirname(BK_NFT), exist_ok=True)
+    _scrivi(BK_NFT, "\n".join(righe) + "\n")
+    for c in vecchi:
+        v6 = ":" in c["address"]
+        for insieme in ("autorizzati", "log_dashboard"):
+            _esegui("nft", "delete", "element", "inet", "filter", f"{insieme}_{'v6' if v6 else 'v4'}", "{", c["address"], "}")
+    rc, out = _esegui("nft", "-f", BK_NFT)
+    if rc != 0:
+        raise Rifiuto("firewall non aggiornato: " + out)
+    _esegui("systemctl", "restart", "rsyslog")
+
+
+def backup(dati):
+    comando = dati.get("comando")
+    dash = _leggi_json(f"{BK}/server-dashboard.json", [])
+    tutti = _leggi_json(f"{BK}/server.json", [])
+    if comando == "elenco":
+        nomi = {c["name"] for c in dash}
+        elenco = [{**c, "dalla_dashboard": c.get("name") in nomi} for c in tutti if isinstance(c, dict)]
+        return _risposta(
+            "backup", "elenco", server=elenco, impronta_log=_impronta_log(),
+            utente=BK_UTENTE, radice=BK_RADICE, porta_log=6514,
+        )
+    if comando == "aggiungi":
+        c = {
+            "name": str(dati.get("name", "")), "address": str(dati.get("address", "")),
+            "key": str(dati.get("key", "")).strip(), "log_fingerprint": str(dati.get("log_fingerprint", "")),
+            "quota": str(dati.get("quota", "50G")), "max_age_hours": 26,
+        }
+        if not NOME_SERVER.match(c["name"]):
+            raise Rifiuto("nome del server non valido")
+        if not INDIRIZZO.match(c["address"]):
+            raise Rifiuto("indirizzo non valido")
+        if not CHIAVE_SSH.match(c["key"]):
+            raise Rifiuto("chiave SSH non valida")
+        if not IMPRONTA.match(c["log_fingerprint"]):
+            raise Rifiuto("impronta dei log non valida")
+        if not QUOTA.match(c["quota"]):
+            raise Rifiuto("quota non valida (per esempio 50G)")
+        for x in tutti + dash:
+            if x.get("name") == c["name"] or x.get("address") == c["address"]:
+                raise Rifiuto("server già autorizzato (stesso nome o indirizzo)")
+        cartella = f"{BK_RADICE}/repos/{c['name']}"
+        os.makedirs(cartella, mode=0o700, exist_ok=True)
+        u = pwd.getpwnam(BK_UTENTE)
+        os.chown(cartella, u.pw_uid, u.pw_gid)
+        _applica_backup(dash + [c], [])
+        _scrivi(f"{BK}/server-dashboard.json", json.dumps(dash + [c], indent=2) + "\n", 0o600)
+        pubblico = {k: v for k, v in c.items() if k != "key"}
+        _scrivi(f"{BK}/server.json", json.dumps(tutti + [pubblico], indent=2) + "\n")
+        return _risposta("backup", "fatta", messaggio=f"{c['name']} può scrivere il suo archivio e mandare i log")
+    if comando == "rimuovi":
+        nome = str(dati.get("name", ""))
+        via = [c for c in dash if c.get("name") == nome]
+        if not via:
+            if any(c.get("name") == nome for c in tutti):
+                raise Rifiuto("questo server è stato aggiunto con Ansible: toglilo dall'inventario")
+            raise Rifiuto("server inesistente")
+        resto = [c for c in dash if c.get("name") != nome]
+        _applica_backup(resto, via)
+        _scrivi(f"{BK}/server-dashboard.json", json.dumps(resto, indent=2) + "\n", 0o600)
+        _scrivi(f"{BK}/server.json", json.dumps([c for c in tutti if c.get("name") != nome], indent=2) + "\n")
+        return _risposta("backup", "fatta", messaggio=f"accesso di {nome} tolto; il suo archivio resta sul backup")
+    raise Rifiuto("comando non previsto")
+
+
+# --- Sul server da collegare: chiave, certificato dei log, archivio e invio dei log ------------
+
+RSYSLOG_MODELLO = """# Scritto dalla dashboard (eduwisp-gestione collega), come il modello rsyslog.conf.j2 del ruolo.
+# rsyslog di EduWISP: copia i log di sicurezza (accessi, kernel) su {host} con TLS verificato
+# in entrambe le direzioni. Qui non scrive nessun file: i log locali restano nel journal.
+global(
+  DefaultNetstreamDriver="gtls"
+  DefaultNetstreamDriverCAFile="{cert}/certificato.pem"
+  DefaultNetstreamDriverCertFile="{cert}/certificato.pem"
+  DefaultNetstreamDriverKeyFile="{cert}/chiave.pem"
+  WorkDirectory="/var/spool/rsyslog"
+)
+module(load="imuxsock")
+module(load="imklog")
+
+auth,authpriv.*;kern.* action(
+  type="omfwd" target="{host}" port="{porta}" protocol="tcp"
+  StreamDriver="gtls" StreamDriverMode="1"
+  StreamDriverAuthMode="x509/fingerprint"
+  StreamDriverPermittedPeers="{impronta}"
+  queue.type="LinkedList" queue.filename="eduwisp-remoto" queue.maxDiskSpace="100m"
+  queue.saveOnShutdown="on" action.resumeRetryCount="-1"
+)
+"""
+
+
+def _prepara():
+    os.makedirs(SSH_DIR, mode=0o700, exist_ok=True)
+    chiave = f"{SSH_DIR}/eduwisp_backup"
+    nome = socket.getfqdn()
+    if not os.path.exists(chiave):
+        rc, out = _esegui("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", f"eduwisp-backup@{nome}", "-f", chiave)
+        if rc != 0:
+            raise Rifiuto("chiave SSH non creata: " + out)
+    os.makedirs(LOG_CERT, mode=0o700, exist_ok=True)
+    if not os.path.exists(f"{LOG_CERT}/certificato.pem"):
+        rc, out = _esegui(
+            "openssl", "req", "-x509", "-newkey", "ed25519", "-nodes", "-days", "3650", "-subj", f"/CN={nome}",
+            "-keyout", f"{LOG_CERT}/chiave.pem", "-out", f"{LOG_CERT}/certificato.pem",
+        )
+        if rc != 0:
+            raise Rifiuto("certificato dei log non creato: " + out)
+        os.chmod(f"{LOG_CERT}/chiave.pem", 0o600)
+    with open(chiave + ".pub") as f:
+        pub = f.read().strip()
+    return _risposta("collega", "pronto", key=pub, log_fingerprint=_impronta_log())
+
+
+def _applica_collega(d):
+    for campo, regola in (("address", INDIRIZZO), ("log_fingerprint", IMPRONTA), ("name", NOME_SERVER)):
+        if not regola.match(str(d.get(campo, ""))):
+            raise Rifiuto(f"{campo} non valido")
+    porta = int(d.get("port", 0))
+    porta_log = int(d.get("log_port", 6514))
+    if not (0 < porta < 65536 and 0 < porta_log < 65536):
+        raise Rifiuto("porta non valida")
+    chiave_host = str(d.get("host_key", "")).strip()
+    if not re.match(r"\Assh-ed25519 [A-Za-z0-9+/]{68}(=){0,2}\Z", chiave_host):
+        raise Rifiuto("chiave del server di backup non valida")
+    radice = str(d.get("root", ""))
+    if not re.match(r"\A/[A-Za-z0-9/_-]{1,100}\Z", radice):
+        raise Rifiuto("cartella degli archivi non valida")
+    a = d["address"]
+    host = f"[{a}]:{porta}" if porta != 22 else a
+    # Il server di backup si riconosce dalla chiave che conosce la dashboard: mai accept-new.
+    noti = f"{SSH_DIR}/known_hosts"
+    try:
+        with open(noti) as f:
+            righe = [r for r in f.read().splitlines() if not r.startswith(host + " ")]
+    except OSError:
+        righe = []
+    _scrivi(noti, "\n".join(righe + [f"{host} {chiave_host}"]) + "\n", 0o600)
+    repo = f"ssh://{BK_UTENTE}@{a}:{porta}{radice}/repos/{d['name']}"
+    for nome in ("eduwisp-backup", "eduwisp-backup-verify"):
+        p = f"{SBIN}/{nome}"
+        if not os.path.exists(p):
+            raise Rifiuto(f"manca {p}: il server non ha il backup di EduWISP")
+        with open(p) as f:
+            testo = f.read()
+        testo = re.sub(r"(?m)^export BORG_REPO=.*$", "export BORG_REPO=" + shlex.quote(repo), testo)
+        testo = testo.replace("StrictHostKeyChecking=accept-new", "StrictHostKeyChecking=yes")
+        # Archivio remoto in sola aggiunta: lo spazio lo libera il server di backup (borg compact).
+        testo = re.sub(r"(?m)^\s*borg compact\s*\n", "", testo)
+        _scrivi(p, testo, 0o750)
+    rc, out = _esegui(f"{SBIN}/eduwisp-backup", "init", timeout=180)
+    if rc != 0:
+        raise Rifiuto("archivio remoto non inizializzato: " + out)
+    conf = RSYSLOG_MODELLO.format(host=a, porta=porta_log, impronta=d["log_fingerprint"], cert=LOG_CERT)
+    _scrivi(RSYSLOG_CONF + ".nuovo", conf)
+    rc, out = _esegui("rsyslogd", "-N1", "-f", RSYSLOG_CONF + ".nuovo")
+    if rc != 0:
+        os.unlink(RSYSLOG_CONF + ".nuovo")
+        raise Rifiuto("configurazione dei log non valida: " + out)
+    os.replace(RSYSLOG_CONF + ".nuovo", RSYSLOG_CONF)
+    _esegui("systemctl", "restart", "rsyslog")
+    _esegui("systemctl", "start", "--no-block", "eduwisp-backup.service")
+    return _risposta("collega", "fatta", messaggio="archivio sul backup pronto, primo backup avviato, log inviati")
+
+
+def collega(dati):
+    comando = dati.get("comando")
+    if comando == "prepara":
+        return _prepara()
+    if comando == "applica":
+        return _applica_collega(dati)
+    raise Rifiuto("comando non previsto")
+
+
+FUNZIONI = {"proxy": proxy, "certificato": certificato, "backup": backup, "collega": collega}
 
 
 def esegui(argv, ingresso):
@@ -130,12 +397,14 @@ def esegui(argv, ingresso):
         return FUNZIONI[funzione](dati)
     except Rifiuto as e:
         return _risposta(funzione, "rifiutata", messaggio=str(e))
-    except OSError as e:
+    except (OSError, subprocess.TimeoutExpired) as e:
         return _risposta(funzione, "errore", messaggio=str(e)[:300])
+    except (ValueError, KeyError, TypeError):
+        return _risposta(funzione, "rifiutata", messaggio="richiesta non valida")
 
 
 if __name__ == "__main__":
     r = esegui(sys.argv, sys.stdin)
     json.dump(r, sys.stdout, ensure_ascii=False)
     sys.stdout.write("\n")
-    sys.exit(0 if r["esito"] in ("elenco", "fatta") else 1)
+    sys.exit(0 if r["esito"] in ("elenco", "fatta", "pronto") else 1)
