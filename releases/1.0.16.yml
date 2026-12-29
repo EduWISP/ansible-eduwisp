@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 ---
 # Rilascio 1.0.16 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
-# 1.0.15 aggiunge la firma delle azioni dal telefono (ADR-0047). Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+# 1.0.15 aggiunge la firma delle azioni dal telefono (ADR-0047). Ogni modulo è fissato a
+# un commit preciso (ADR-0010, ADR-0016).
 eduwisp_platform_django: "Django>=5.2,<5.3"
 # Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
 eduwisp_platform_login_lock: true
