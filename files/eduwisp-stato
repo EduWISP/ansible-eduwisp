@@ -1,0 +1,163 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+"""Stato del server per la console EduWISP, in sola lettura (ADR-0044, analisi dei rischi R3).
+
+Gira come comando forzato della chiave della console in authorized_keys: non accetta argomenti,
+non scrive niente, stampa un solo JSON. Solo libreria standard: va bene su ogni server EduWISP.
+"""
+
+import datetime
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+
+VERSIONE_AGENTE = 1
+FS_REALI = {"ext4", "xfs", "btrfs", "vfat", "zfs"}
+
+
+def _esegui(*args, timeout=20):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+        return r.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def _leggi(percorso, righe=1):
+    try:
+        with open(percorso, encoding="utf-8", errors="replace") as f:
+            return "".join(f.readline() for _ in range(righe)).strip()
+    except OSError:
+        return ""
+
+
+def ruolo():
+    for nome, r in (
+        ("/etc/eduwisp-backup", "backup"),
+        ("/etc/eduwisp-proxy", "proxy"),
+        ("/etc/eduwisp-common", "server"),
+    ):
+        if os.path.isdir(nome):
+            return r
+    return "sconosciuto"
+
+
+def dischi(mounts_testo):
+    visti, out = set(), []
+    for riga in mounts_testo.splitlines():
+        parti = riga.split()
+        if len(parti) < 3 or parti[2] not in FS_REALI or parti[1] in visti:
+            continue
+        punto = parti[1].replace("\\040", " ")
+        visti.add(parti[1])
+        try:
+            s = os.statvfs(punto)
+        except OSError:
+            continue
+        totale = s.f_blocks * s.f_frsize
+        if totale == 0:
+            continue
+        libero = s.f_bavail * s.f_frsize
+        out.append(
+            {
+                "punto": punto,
+                "totale_gb": round(totale / 1e9, 1),
+                "usato_pct": round(100 * (totale - libero) / totale),
+            }
+        )
+    return out
+
+
+def servizi_falliti(testo):
+    return [r.split()[0] for r in testo.splitlines() if r.strip()][:50]
+
+
+def backup(units_testo):
+    """Ultimo esito delle unità di backup (eduwisp-backup*, eduwisp-borg*)."""
+    out = []
+    for riga in units_testo.splitlines():
+        unit = riga.split()[0] if riga.split() else ""
+        if not re.fullmatch(r"eduwisp-(backup|borg)[\w.-]*\.service", unit):
+            continue
+        p = dict(
+            x.split("=", 1)
+            for x in _esegui(
+                "systemctl", "show", unit, "-p", "Result", "-p", "ExecMainExitTimestamp"
+            ).splitlines()
+            if "=" in x
+        )
+        out.append(
+            {"unita": unit, "esito": p.get("Result", ""), "fine": p.get("ExecMainExitTimestamp", "")}
+        )
+    return out[:20]
+
+
+def certificati(nginx_testo):
+    percorsi = sorted(
+        set(re.findall(r"^\s*ssl_certificate\s+(/[^;\s]+);", nginx_testo, re.M))
+        - {"/etc/ssl/certs/ssl-cert-snakeoil.pem"}
+    )
+    out = []
+    for p in percorsi[:20]:
+        fine = _esegui("openssl", "x509", "-enddate", "-noout", "-in", p).strip()
+        m = re.match(r"notAfter=(.+)", fine)
+        if not m:
+            continue
+        try:
+            quando = datetime.datetime.strptime(m.group(1), "%b %d %H:%M:%S %Y %Z")
+        except ValueError:
+            continue
+        giorni = (quando - datetime.datetime.now(datetime.UTC).replace(tzinfo=None)).days
+        out.append({"file": p, "scade": quando.date().isoformat(), "giorni": giorni})
+    return out
+
+
+def lynis(report):
+    m = re.search(r"^hardening_index=(\d+)$", report, re.M)
+    return int(m.group(1)) if m else None
+
+
+def aggiornamenti(simulazione):
+    righe = [r for r in simulazione.splitlines() if r.startswith("Inst ")]
+    sicurezza = [r for r in righe if "-security" in r]
+    return {"disponibili": len(righe), "sicurezza": len(sicurezza)}
+
+
+def nginx_testo():
+    return _esegui("nginx", "-T", timeout=10) if os.path.exists("/usr/sbin/nginx") else ""
+
+
+def stato():
+    return {
+        "agente": VERSIONE_AGENTE,
+        "nome": socket.getfqdn(),
+        "ruolo": ruolo(),
+        "versione_iso": _leggi("/opt/eduwisp-install/version"),
+        "acceso_da_s": int(float(_leggi("/proc/uptime").split()[0] or 0)),
+        "carico": os.getloadavg()[0],
+        "dischi": dischi(_leggi("/proc/mounts", righe=500)),
+        "servizi_falliti": servizi_falliti(
+            _esegui("systemctl", "--failed", "--no-legend", "--plain")
+        ),
+        "backup": backup(
+            _esegui("systemctl", "list-units", "--all", "--no-legend", "--plain", "--type=service")
+        ),
+        "certificati": certificati(nginx_testo()),
+        "lynis": lynis(_leggi("/var/log/lynis-report.dat", righe=5000)),
+        "aggiornamenti": aggiornamenti(_esegui("apt-get", "-s", "-o", "Debug::NoLocking=1", "upgrade", timeout=60)),
+        "riavvio_richiesto": os.path.exists("/run/reboot-required"),
+        "letto_il": int(time.time()),
+    }
+
+
+if __name__ == "__main__":
+    # Comando forzato: SSH_ORIGINAL_COMMAND è ignorato, nessun argomento accettato.
+    if len(sys.argv) > 1:
+        sys.exit("eduwisp-stato non accetta argomenti")
+    json.dump(stato(), sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")

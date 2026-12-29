@@ -1,0 +1,33 @@
+---
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+# Agente di stato per la console dei server (ADR-0044; analisi dei rischi R3, R4).
+# La chiave della console può lanciare solo questo comando, e solo dall'indirizzo della console.
+- name: Chiave e indirizzo della console vanno impostati insieme
+  ansible.builtin.assert:
+    that: >-
+      (eduwisp_console_chiave_stato | length == 0) or
+      (eduwisp_console_indirizzo is match('^(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9.]+$'))
+    fail_msg: "eduwisp_console_indirizzo deve essere un indirizzo privato della rete di amministrazione."
+  when: eduwisp_console_chiave_stato | length > 0
+
+- name: Agente di stato della console
+  ansible.builtin.copy:
+    src: eduwisp-stato
+    dest: /usr/local/sbin/eduwisp-stato
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Chiave della console legata al solo comando di stato
+  ansible.builtin.lineinfile:
+    path: /root/.ssh/authorized_keys
+    create: true
+    owner: root
+    group: root
+    mode: "0600"
+    regexp: "{{ eduwisp_console_chiave_stato.split()[1] | regex_escape }}"
+    line: >-
+      restrict,command="/usr/local/sbin/eduwisp-stato",from="{{ eduwisp_console_indirizzo }}"
+      {{ eduwisp_console_chiave_stato }}
+  when: eduwisp_console_chiave_stato | length > 0

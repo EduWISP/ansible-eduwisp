@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Agente di stato per la console dei server (ADR-0044): `/usr/local/sbin/eduwisp-stato`, e, se impostate `eduwisp_console_chiave_stato` e `eduwisp_console_indirizzo`, la chiave della console in `authorized_keys` di root legata al solo comando di stato e al solo indirizzo della console. / *Console status agent with a forced-command key.*
+
 - Piattaforma **1.0.13** con le notifiche immediate.
 - Notifiche immediate (ADR-0046): ntfy dal pacchetto Debian, solo in locale, raggiungibile su `https://<sito>/push/`; scrive solo il server EduWISP, con una password generata per macchina. Servizio isolato con systemd. / *Immediate notifications with a local ntfy server.*
 

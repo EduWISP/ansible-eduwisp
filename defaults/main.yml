@@ -307,3 +307,8 @@ eduwisp_ratelimit_tiles: 10r/s
 eduwisp_ratelimit_tiles_burst: 40
 eduwisp_log_retention_days: 90
 eduwisp_suricata_log_days: 30
+
+# Console dei server (ADR-0044): chiave pubblica «stato» della console e suo indirizzo nella
+# rete di amministrazione. Vuote = nessun accesso. Copia di eduwisp-console/agente/eduwisp-stato.
+eduwisp_console_chiave_stato: ""
+eduwisp_console_indirizzo: ""
