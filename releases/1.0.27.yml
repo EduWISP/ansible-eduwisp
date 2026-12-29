@@ -3,7 +3,8 @@
 ---
 # Rilascio 1.0.27 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
 # 1.0.26 le pagine di famiglia e portale si possono tradurre: i testi stanno nel pacchetto
-# eduwisp-locales (italiano di partenza, inglese completo) e c'è il menu della lingua (ADR-0049).
+# eduwisp-locales (italiano di partenza, inglese completo) e c'è il menu della lingua (ADR-0049);
+# la registrazione dei genitori chiede dati anagrafici e codice fiscale (ADR-0038).
 # Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
 eduwisp_platform_django: "Django>=5.2,<5.3"
 # Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
@@ -12,7 +13,7 @@ eduwisp_platform_web_2fa: true
 # Traduzioni e menu della lingua (ADR-0049): settings.py usa eduwisp_locales solo da qui in poi.
 eduwisp_platform_lingue: true
 eduwisp_platform_modules:
-  - { name: eduwisp-locales, version: df814be8b85cdbf3aac3a2107b64ba22a07b7a31 }
+  - { name: eduwisp-locales, version: 5920f656279075cc07991f1fe6a9318799434b10 }
   - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
   - { name: eduwisp-protocol, version: b7db6ea2b203a70a361e64584e65bb9914d354a9 }
   - { name: eduwisp-users, version: 69dce07d2139b3b7c2f34b92c7f0c89da75e9a15 }
@@ -23,5 +24,5 @@ eduwisp_platform_modules:
   - { name: eduwisp-portal, version: 76b4fff14981f90958dca90ef48c45f9e6dfc8fb }
   - { name: eduwisp-wellbeing, version: 974cd7259abb9f23af87a8a6a140292bc76596b0 }
   - { name: eduwisp-api, version: 0a5ba24e58db5480d7f85eddbfbe0b4b799df48f }
-  - { name: eduwisp-family, version: d543f810327d856e773f27c60a016c74f278f18b }
+  - { name: eduwisp-family, version: d343bc4ee7aa4b4bab9d327689ae5767e3307dd6 }
   - { name: eduwisp-dashboard, version: 5d3b332ee238e2b0507617ade828850dabe88e64 }
