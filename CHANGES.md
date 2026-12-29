@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Console: tolte dai server tutte le chiavi della console che non sono quelle attuali, anche dopo una reinstallazione allo stesso indirizzo.
+
 - Console (ADR-0044): quando la console cambia indirizzo, le sue vecchie chiavi vengono tolte dai server.
 
 - Istanza della console dei server (ADR-0044, `eduwisp_console_instance`): solo utenti, registro e console, solo dalle reti di amministrazione; chiavi della console (portate o generate, «reinstalla» cifrata), chiave dei rilasci, cartella delle ISO, elenco dei server da `eduwisp_console_server`, timer di lettura dello stato (5 minuti) e delle operazioni programmate (ogni minuto). Rilascio 1.0.23 con il modulo eduwisp-console, mai installato su scuola o famiglia.
