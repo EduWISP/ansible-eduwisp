@@ -316,4 +316,4 @@ eduwisp_console_indirizzo: ""
 # { aggiorna: "ssh-ed25519 AAAA… console-aggiorna" }. Vuoto = nessuna azione dalla console.
 eduwisp_console_chiavi_azioni: {}
 # Azioni che hanno senso su questo tipo di server (copia di eduwisp-console/agente/eduwisp-azione).
-eduwisp_console_azioni_previste: [aggiorna, backup, certificato]
+eduwisp_console_azioni_previste: [aggiorna, backup, certificato, reinstalla]
