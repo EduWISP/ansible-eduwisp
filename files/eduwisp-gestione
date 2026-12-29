@@ -132,12 +132,18 @@ def certificato(dati):
     return _risposta("certificato", "fatta" if ok else "errore", messaggio=messaggio)
 
 
-def _scrivi(percorso, testo, modo=0o644):
+def _scrivi(percorso, testo, modo=0o600):
     tmp = percorso + ".tmp"
     with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, modo), "w") as f:
         f.write(testo)
     os.chmod(tmp, modo)
     os.replace(tmp, percorso)
+
+
+def _pubblico(testo):
+    """server.json: solo nomi, indirizzi e quote, mai le chiavi; lo legge il pannello."""
+    _scrivi(f"{BK}/server.json", testo)
+    os.chmod(f"{BK}/server.json", 0o644)  # noqa: S103 - pubblico per scelta (ADR-0033)
 
 
 def _leggi_json(percorso, vuoto):
@@ -254,7 +260,7 @@ def backup(dati):
         _applica_backup(dash + [c], [])
         _scrivi(f"{BK}/server-dashboard.json", json.dumps(dash + [c], indent=2) + "\n", 0o600)
         pubblico = {k: v for k, v in c.items() if k != "key"}
-        _scrivi(f"{BK}/server.json", json.dumps(tutti + [pubblico], indent=2) + "\n")
+        _pubblico(json.dumps(tutti + [pubblico], indent=2) + "\n")
         return _risposta("backup", "fatta", messaggio=f"{c['name']} può scrivere il suo archivio e mandare i log")
     if comando == "rimuovi":
         nome = str(dati.get("name", ""))
@@ -266,7 +272,7 @@ def backup(dati):
         resto = [c for c in dash if c.get("name") != nome]
         _applica_backup(resto, via)
         _scrivi(f"{BK}/server-dashboard.json", json.dumps(resto, indent=2) + "\n", 0o600)
-        _scrivi(f"{BK}/server.json", json.dumps([c for c in tutti if c.get("name") != nome], indent=2) + "\n")
+        _pubblico(json.dumps([c for c in tutti if c.get("name") != nome], indent=2) + "\n")
         return _risposta("backup", "fatta", messaggio=f"accesso di {nome} tolto; il suo archivio resta sul backup")
     raise Rifiuto("comando non previsto")
 
