@@ -182,3 +182,6 @@
 # Gli APK si ricopiano a ogni aggiornamento, anche se i moduli non cambiano.
 - name: APK delle app pubblicate dal server
   ansible.builtin.include_tasks: apk.yml
+
+- name: Agente di stato della console
+  ansible.builtin.include_tasks: console_agente.yml
