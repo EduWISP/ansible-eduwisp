@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
-"""Azioni della console EduWISP sul server (ADR-0044; analisi dei rischi R3, R5, R7).
+"""Azioni della dashboard EduWISP sul server (ADR-0044; analisi dei rischi R3, R5, R7).
 
-Gira come comando forzato: ogni chiave della console in authorized_keys è legata a UNA sola
+Gira come comando forzato: ogni chiave della dashboard in authorized_keys è legata a UNA sola
 azione, scritta nel comando forzato (per esempio ``eduwisp-azione backup``). Quello che il
 client chiede (SSH_ORIGINAL_COMMAND) è ignorato. Nessuna azione cancella dati o archivi.
 Stampa un solo JSON. Solo libreria standard.
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 VERSIONE_AGENTE = 1
-UNITA_AGGIORNA = "eduwisp-console-aggiorna.service"
+UNITA_AGGIORNA = "eduwisp-dashboard-aggiorna.service"
 UNITA_BACKUP = "eduwisp-backup.service"
 
 

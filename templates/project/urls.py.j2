@@ -15,11 +15,11 @@ family_admin.login = login_required(family_admin.login)
 
 {% endif %}
 urlpatterns = [
-{% if eduwisp_console | default(false) %}
-    # Console dei server (ADR-0044): niente amministrazione Django, i server vengono dal ruolo.
-    path("", RedirectView.as_view(url="/console/", permanent=False)),
+{% if eduwisp_dashboard | default(false) %}
+    # Dashboard dei server (ADR-0044): niente amministrazione Django, i server vengono dal ruolo.
+    path("", RedirectView.as_view(url="/dashboard/", permanent=False)),
     path("", include("eduwisp_users.urls")),
-    path("", include("eduwisp_console.urls")),
+    path("", include("eduwisp_dashboard.urls")),
 {% if eduwisp_health %}
     path("", include("eduwisp_utils.urls")),
 {% endif %}

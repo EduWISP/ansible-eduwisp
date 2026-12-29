@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- **La console diventa la «dashboard dei server»**, anche nei nomi tecnici: variabili `eduwisp_dashboard_*`, file `dashboard_agente.yml`, cartella degli agenti `/var/lib/eduwisp-dashboard`. / *The console becomes the server dashboard, technical names included.*
+
 - Console: il servizio web parte anche prima che esista la cartella in memoria della chiave sbloccata, e riparte quando viene creata (prima installazione dalla ISO).
 
 - Console: tolte dai server tutte le chiavi della console che non sono quelle attuali, anche dopo una reinstallazione allo stesso indirizzo.

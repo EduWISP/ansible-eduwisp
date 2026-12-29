@@ -1,6 +1,6 @@
 # {{ ansible_managed }}
 [Unit]
-Description=EduWISP console — {{ item.descrizione }}
+Description=EduWISP dashboard — {{ item.descrizione }}
 After=network-online.target postgresql.service
 Wants=network-online.target
 
@@ -35,4 +35,4 @@ CapabilityBoundingSet=
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 ReadOnlyPaths={{ eduwisp_home }}
-ReadWritePaths=/run/{{ eduwisp_instance }}-console {{ eduwisp_var }}
+ReadWritePaths=/run/{{ eduwisp_instance }}-dashboard {{ eduwisp_var }}

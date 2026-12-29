@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "1.0.23"
+eduwisp_platform_release: "1.0.24"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -308,23 +308,23 @@ eduwisp_ratelimit_tiles_burst: 40
 eduwisp_log_retention_days: 90
 eduwisp_suricata_log_days: 30
 
-# Console dei server (ADR-0044): chiave pubblica «stato» della console e suo indirizzo nella
-# rete di amministrazione. Vuote = nessun accesso. Copia di eduwisp-console/agente/eduwisp-stato.
-eduwisp_console_chiave_stato: ""
-# Istanza della console dei server (ADR-0044): una macchina a sé, raggiungibile solo dalla rete
-# locale, con solo utenti, registro e console. Mai sul server della scuola o della famiglia.
-eduwisp_console_instance: false
-eduwisp_console_moduli: [eduwisp-utils, eduwisp-users, eduwisp-audit, eduwisp-console]
-# Server gestiti dalla console: nome, indirizzo, porta, ruolo (server|proxy|backup) e
+# Dashboard dei server (ADR-0044): chiave pubblica «stato» della dashboard e suo indirizzo nella
+# rete di amministrazione. Vuote = nessun accesso. Copia di eduwisp-dashboard/agente/eduwisp-stato.
+eduwisp_dashboard_chiave_stato: ""
+# Istanza della dashboard dei server (ADR-0044): una macchina a sé, raggiungibile solo dalla rete
+# locale, con solo utenti, registro e dashboard. Mai sul server della scuola o della famiglia.
+eduwisp_dashboard_instance: false
+eduwisp_dashboard_moduli: [eduwisp-utils, eduwisp-users, eduwisp-audit, eduwisp-dashboard]
+# Server gestiti dalla dashboard: nome, indirizzo, porta, ruolo (server|proxy|backup) e
 # chiave_host («ssh-ed25519 AAAA…», verificata a ogni collegamento come il TLS).
-eduwisp_console_server: []
+eduwisp_dashboard_server: []
 # Cartella sul controllore con chiavi private già esistenti (chiave-stato, chiave-aggiorna…) da
-# portare sulla console; vuota: la console genera le sue. La chiave «reinstalla» generata qui è
+# portare sulla dashboard; vuota: la dashboard genera le sue. La chiave «reinstalla» generata qui è
 # cifrata con una password casuale, nel file password-chiave-reinstalla accanto (solo root).
-eduwisp_console_chiavi_da: ""
-eduwisp_console_indirizzo: ""
-# Chiavi pubbliche delle azioni della console, una per azione (R5), per esempio
-# { aggiorna: "ssh-ed25519 AAAA… console-aggiorna" }. Vuoto = nessuna azione dalla console.
-eduwisp_console_chiavi_azioni: {}
-# Azioni che hanno senso su questo tipo di server (copia di eduwisp-console/agente/eduwisp-azione).
-eduwisp_console_azioni_previste: [aggiorna, backup, certificato, reinstalla, ripristina]
+eduwisp_dashboard_chiavi_da: ""
+eduwisp_dashboard_indirizzo: ""
+# Chiavi pubbliche delle azioni della dashboard, una per azione (R5), per esempio
+# { aggiorna: "ssh-ed25519 AAAA… dashboard-aggiorna" }. Vuoto = nessuna azione dalla dashboard.
+eduwisp_dashboard_chiavi_azioni: {}
+# Azioni che hanno senso su questo tipo di server (copia di eduwisp-dashboard/agente/eduwisp-azione).
+eduwisp_dashboard_azioni_previste: [aggiorna, backup, certificato, reinstalla, ripristina]

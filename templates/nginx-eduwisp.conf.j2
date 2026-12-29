@@ -43,13 +43,13 @@ upstream {{ eduwisp_service }}_app {
 {% endset %}
 
 {% set applicazione %}
-{% if eduwisp_console | default(false) %}
-    # Console dei server (ADR-0044): solo dalle reti di amministrazione, sempre.
+{% if eduwisp_dashboard | default(false) %}
+    # Dashboard dei server (ADR-0044): solo dalle reti di amministrazione, sempre.
 {% for rete in eduwisp_admin_networks %}
     allow {{ rete }};
 {% endfor %}
     deny all;
-    location = /console/accedi/ {
+    location = /dashboard/accedi/ {
         limit_req zone=eduwisp_login burst={{ eduwisp_ratelimit_login_burst }} nodelay;
 {{ proxy }}
     }

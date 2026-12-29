@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
-"""Reinstallazione chiesta dalla console EduWISP (ADR-0044; analisi dei rischi R3, R6, R7, R8).
+"""Reinstallazione chiesta dalla dashboard EduWISP (ADR-0044; analisi dei rischi R3, R6, R7, R8).
 
 Gira come comando forzato della sola chiave «reinstalla». Dallo standard input legge una riga
 JSON (dimensione della ISO, firma, risposte) e poi la ISO. Verifica la firma con la chiave dei
@@ -89,7 +89,7 @@ def voce_grub():
     iso = f"{CARTELLA}/eduwisp.iso"
     return f"""#!/bin/sh
 exec tail -n +3 $0
-menuentry 'Reinstallazione EduWISP chiesta dalla console' --id {VOCE} {{
+menuentry 'Reinstallazione EduWISP chiesta dalla dashboard' --id {VOCE} {{
   insmod part_gpt
   insmod part_msdos
   insmod ext2
@@ -105,7 +105,7 @@ menuentry 'Reinstallazione EduWISP chiesta dalla console' --id {VOCE} {{
 
 def controlli_iniziali():
     if os.path.isdir("/etc/eduwisp-backup"):
-        raise Rifiuto("il server di backup non si reinstalla dalla console")
+        raise Rifiuto("il server di backup non si reinstalla dalla dashboard")
     rc, sorgente = _esegui("findmnt", "-no", "SOURCE", "/")
     rc2, tipo = _esegui("lsblk", "-no", "TYPE", sorgente.strip())
     if rc or rc2 or tipo.strip().splitlines()[:1] != ["part"]:

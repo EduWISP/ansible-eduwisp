@@ -38,7 +38,7 @@
 - ansible.builtin.import_tasks: base.yml
   tags: [base]
 - ansible.builtin.import_tasks: hardening.yml
-- ansible.builtin.import_tasks: console_agente.yml
+- ansible.builtin.import_tasks: dashboard_agente.yml
   tags: [hardening]
 - ansible.builtin.import_tasks: firewall.yml
   tags: [firewall]
@@ -52,9 +52,9 @@
   tags: [database]
 - ansible.builtin.import_tasks: app.yml
   tags: [app]
-- ansible.builtin.import_tasks: console.yml
-  tags: [console, app]
-  when: eduwisp_console_instance | bool
+- ansible.builtin.import_tasks: dashboard.yml
+  tags: [dashboard, app]
+  when: eduwisp_dashboard_instance | bool
 - ansible.builtin.import_tasks: queue.yml
   tags: [queue, app]
 - ansible.builtin.import_tasks: push.yml

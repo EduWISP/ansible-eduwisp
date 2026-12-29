@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
-"""Stato del server per la console EduWISP, in sola lettura (ADR-0044, analisi dei rischi R3).
+"""Stato del server per la dashboard EduWISP, in sola lettura (ADR-0044, analisi dei rischi R3).
 
-Gira come comando forzato della chiave della console in authorized_keys: non accetta argomenti,
+Gira come comando forzato della chiave della dashboard in authorized_keys: non accetta argomenti,
 non scrive niente, stampa un solo JSON. Solo libreria standard: va bene su ogni server EduWISP.
 """
 
@@ -102,13 +102,13 @@ def backup(units_testo):
 
 
 def ultimo_ripristino():
-    """Esito dell'ultimo ripristino chiesto dalla console: «0 data backup» se riuscito."""
+    """Esito dell'ultimo ripristino chiesto dalla dashboard: «0 data backup» se riuscito."""
     attivo = _esegui(
-        "systemctl", "show", "eduwisp-console-ripristino.service", "-p", "ActiveState", "--value"
+        "systemctl", "show", "eduwisp-dashboard-ripristino.service", "-p", "ActiveState", "--value"
     ).strip()
     if attivo in ("activating", "active"):
         return {"esito": "in corso", "fine": "", "backup": ""}
-    parti = _leggi("/var/lib/eduwisp-console/ripristino").split(" ")
+    parti = _leggi("/var/lib/eduwisp-dashboard/ripristino").split(" ")
     if len(parti) < 4:
         return {}
     return {"esito": "riuscito" if parti[0] == "0" else "non riuscito",
@@ -116,13 +116,13 @@ def ultimo_ripristino():
 
 
 def ultimo_aggiornamento():
-    """Esito dell'ultimo aggiornamento chiesto dalla console, scritto dall'unità alla fine."""
+    """Esito dell'ultimo aggiornamento chiesto dalla dashboard, scritto dall'unità alla fine."""
     attivo = _esegui(
-        "systemctl", "show", "eduwisp-console-aggiorna.service", "-p", "ActiveState", "--value"
+        "systemctl", "show", "eduwisp-dashboard-aggiorna.service", "-p", "ActiveState", "--value"
     ).strip()
     if attivo in ("activating", "active"):
         return {"esito": "in corso", "fine": ""}
-    parti = _leggi("/var/lib/eduwisp-console/aggiorna").split(" ", 1)
+    parti = _leggi("/var/lib/eduwisp-dashboard/aggiorna").split(" ", 1)
     if not parti[0]:
         return {}
     return {"esito": parti[0], "fine": parti[1] if len(parti) > 1 else ""}
