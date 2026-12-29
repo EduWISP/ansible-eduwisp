@@ -70,3 +70,8 @@ urlpatterns = [
 {% endif %}
 ]
 {% endif %}
+{% if eduwisp_platform_lingue | default(false) %}
+
+# Cambio di lingua dal menu delle pagine (ADR-0049).
+urlpatterns += [path("i18n/", include("django.conf.urls.i18n"))]
+{% endif %}

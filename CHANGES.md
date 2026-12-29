@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Rilascio 1.0.27: pacchetto `eduwisp-locales` con le traduzioni, `LocaleMiddleware`, lingue offerte e indirizzo `/i18n/` per il menu della lingua (ADR-0049), solo con `eduwisp_platform_lingue`. / *Release 1.0.27: translations package, locale middleware and language menu (ADR-0049).*
+
 - Collegare un server al backup dalla dashboard (ADR-0044): chiave `gestione-collega` sui server di scuola e famiglia, legata a `eduwisp-gestione collega`; la dashboard crea anche le chiavi `gestione-backup` e `gestione-collega`. / *Link servers to the backup from the dashboard.*
 
 - Irrobustimento (Lynis): assemblatore solo per root (HRDN-7222). Il driver delle chiavette USB resta attivo, come richiesto. / *Hardening for Lynis; USB storage stays enabled.*

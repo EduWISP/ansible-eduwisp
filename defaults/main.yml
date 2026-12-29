@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "1.0.26"
+eduwisp_platform_release: "1.0.27"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -93,6 +93,7 @@ eduwisp_family_instance_separate: false
 # Moduli installati su un'istanza famiglia separata: solo il controllo familiare e la sua base,
 # niente scuola/api/apps/portal/devices. Dal rilascio si tengono solo questi (ADR-0031).
 eduwisp_family_moduli:
+  - eduwisp-locales
   - eduwisp-utils
   - eduwisp-users
   - eduwisp-family
@@ -314,7 +315,7 @@ eduwisp_dashboard_chiave_stato: ""
 # Istanza della dashboard dei server (ADR-0044): una macchina a sé, raggiungibile solo dalla rete
 # locale, con solo utenti, registro e dashboard. Mai sul server della scuola o della famiglia.
 eduwisp_dashboard_instance: false
-eduwisp_dashboard_moduli: [eduwisp-utils, eduwisp-users, eduwisp-audit, eduwisp-dashboard]
+eduwisp_dashboard_moduli: [eduwisp-locales, eduwisp-utils, eduwisp-users, eduwisp-audit, eduwisp-dashboard]
 # Server gestiti dalla dashboard: nome, indirizzo, porta, ruolo (server|proxy|backup) e
 # chiave_host («ssh-ed25519 AAAA…», verificata a ogni collegamento come il TLS).
 eduwisp_dashboard_server: []
