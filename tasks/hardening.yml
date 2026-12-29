@@ -171,3 +171,16 @@
     name: auditd
     enabled: true
     state: started
+
+# HRDN-7222: l'assemblatore (binutils, richiesto da rkhunter e Python) solo per root. Resta anche
+# dopo gli aggiornamenti dei pacchetti grazie a dpkg-statoverride.
+- name: Assemblatore usabile solo da root
+  ansible.builtin.shell: |
+    set -eu
+    f=/usr/bin/x86_64-linux-gnu-as
+    [ -e "$f" ] || exit 0
+    if dpkg-statoverride --list "$f" | grep -q '^root root 0750 '; then echo uguale; exit 0; fi
+    dpkg-statoverride --remove "$f" >/dev/null 2>&1 || true
+    dpkg-statoverride --update --add root root 0750 "$f"
+  register: eduwisp_as_root
+  changed_when: "'uguale' not in eduwisp_as_root.stdout"
