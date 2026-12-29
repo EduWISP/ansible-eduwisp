@@ -86,8 +86,8 @@
     mode: "0600"
     regexp: "{{ item.value.split()[1] | regex_escape }}"
     line: >-
-      restrict,command="/usr/local/sbin/{{ 'eduwisp-reinstalla' if item.key == 'reinstalla'
-      else 'eduwisp-azione ' ~ item.key }}",from="{{ eduwisp_console_indirizzo }}"
+      restrict,command="/usr/local/sbin/{{ {'reinstalla': 'eduwisp-reinstalla',
+      'ripristina': 'eduwisp-ripristina'}.get(item.key, 'eduwisp-azione ' ~ item.key) }}",from="{{ eduwisp_console_indirizzo }}"
       {{ item.value }}
   loop: "{{ eduwisp_console_chiavi_azioni | dict2items }}"
   loop_control:
@@ -122,3 +122,14 @@
     group: root
     mode: "0755"
   when: "'reinstalla' in eduwisp_console_azioni_previste"
+
+# Ripristino da un backup (R6): solo dove c'è eduwisp-backup; il backup lo sceglie la console
+# dall'elenco dell'archivio e il lavoro vero lo fa `eduwisp-backup ripristina`.
+- name: Agente di ripristino della console
+  ansible.builtin.copy:
+    src: eduwisp-ripristina
+    dest: /usr/local/sbin/eduwisp-ripristina
+    owner: root
+    group: root
+    mode: "0755"
+  when: "'ripristina' in eduwisp_console_azioni_previste"
