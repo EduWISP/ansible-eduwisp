@@ -2,7 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
-- Dashboard, scheda «Gestione»: agente `eduwisp-gestione` e chiavi `gestione-proxy` (proxy) e `gestione-certificato` (scuola e famiglia), legate al solo comando della loro funzione. / *Dashboard “Management” tab: new agent and keys.*
+- Piattaforma 1.0.25. Dashboard, scheda «Gestione»: agente `eduwisp-gestione` e chiavi `gestione-proxy` (proxy) e `gestione-certificato` (scuola e famiglia), legate al solo comando della loro funzione. / *Dashboard “Management” tab: new agent and keys.*
 
 - **La console diventa la «dashboard dei server»**, anche nei nomi tecnici: variabili `eduwisp_dashboard_*`, file `dashboard_agente.yml`, cartella degli agenti `/var/lib/eduwisp-dashboard`. / *The console becomes the server dashboard, technical names included.*
 
