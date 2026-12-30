@@ -1,5 +1,9 @@
 # Changelog — ansible-eduwisp
 
+## 1.0.29
+
+- Pagine del modulo utenti anche in inglese: accesso con il codice, sicurezza dell'account, nuova password, importazione dei comuni (ADR-0049). *Users module pages in English too.*
+
 ## 1.0.28
 
 - Ogni server carica gli elenchi ufficiali dei comuni (ISTAT per gli attivi, ANPR per i soppressi) con `eduwisp_comuni --ufficiali` (`eduwisp_platform_comuni_ufficiali`). *Every server loads the official ISTAT and ANPR municipality lists.*
