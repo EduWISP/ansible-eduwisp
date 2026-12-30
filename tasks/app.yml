@@ -167,6 +167,16 @@
       ansible.builtin.debug:
         msg: "{{ eduwisp_demo_result.stdout_lines | last }}"
 
+    - name: Comuni e Stati di esempio (ADR-0038; l'elenco completo si importa dall'amministrazione)
+      when: eduwisp_platform_comuni | default(false)
+      become: true
+      become_user: "{{ eduwisp_user }}"
+      ansible.builtin.command: "{{ eduwisp_home }}/venv/bin/python manage.py eduwisp_comuni"
+      args:
+        chdir: "{{ eduwisp_home }}/project"
+      register: eduwisp_comuni_result
+      changed_when: "'nuovi 0, aggiornati 0' not in eduwisp_comuni_result.stdout"
+
 - name: APK delle app pubblicate dal server
   ansible.builtin.import_tasks: apk.yml
 
