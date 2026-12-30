@@ -177,6 +177,16 @@
       register: eduwisp_comuni_result
       changed_when: "'nuovi 0, aggiornati 0' not in eduwisp_comuni_result.stdout"
 
+- name: Comuni ufficiali ISTAT e ANPR, soppressi compresi (ADR-0038)
+  when: eduwisp_platform_comuni_ufficiali | default(false)
+  become: true
+  become_user: "{{ eduwisp_user }}"
+  ansible.builtin.command: "{{ eduwisp_home }}/venv/bin/python manage.py eduwisp_comuni --ufficiali"
+  args:
+    chdir: "{{ eduwisp_home }}/project"
+  register: eduwisp_comuni_ufficiali
+  changed_when: eduwisp_comuni_ufficiali.stdout is search('(nuovi|aggiornati) [1-9]')
+
 - name: APK delle app pubblicate dal server
   ansible.builtin.import_tasks: apk.yml
 
