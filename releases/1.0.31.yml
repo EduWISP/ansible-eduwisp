@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
+---
+# Rilascio 1.0.31 della piattaforma EduWISP (ancora in prova: solo dati di esempio). Rispetto a
+# 1.0.30 l'amministrazione della scuola (istituti, classi, studenti, planimetrie e beacon) si legge
+# anche in inglese (ADR-0049).
+# Ogni modulo è fissato a un commit preciso (ADR-0010, ADR-0016).
+eduwisp_platform_django: "Django>=5.2,<5.3"
+# Il modulo utenti ha il backend del blocco (settings.py lo usa solo da qui in poi).
+eduwisp_platform_login_lock: true
+eduwisp_platform_web_2fa: true
+# Traduzioni e menu della lingua (ADR-0049): settings.py usa eduwisp_locales solo da qui in poi.
+eduwisp_platform_lingue: true
+# Elenco dei comuni nel modulo utenti (comando eduwisp_comuni): la demo carica l'esempio.
+eduwisp_platform_comuni: true
+# Elenchi ufficiali ISTAT e ANPR su ogni server, non solo sulla demo.
+eduwisp_platform_comuni_ufficiali: true
+eduwisp_platform_modules:
+  - { name: eduwisp-locales, version: da513468815eef3f673e34fca1a17030515d8b1d }
+  - { name: eduwisp-utils, version: 05d245af121028543083e16ebb98462f7b5dea2c }
+  - { name: eduwisp-protocol, version: b7db6ea2b203a70a361e64584e65bb9914d354a9 }
+  - { name: eduwisp-users, version: 806cc3e8b6d4bea7a5863def4844efbe92f413a8 }
+  - { name: eduwisp-audit, version: 0461ae7080cf2cb87088b56aaf50eb3404f70a6d }
+  - { name: eduwisp-school, version: 8c09ab7db39afc4e2137ee074c300fdff53ff703 }
+  - { name: eduwisp-devices, version: f8de657abec5083e0ae977bf7b92b348e9b99b44 }
+  - { name: eduwisp-apps, version: c5c04d91a37675c2119473e7785b615ce5e81375 }
+  - { name: eduwisp-portal, version: bb678ff8b324e9cc01a588414c5bad9ff6f96a59 }
+  - { name: eduwisp-wellbeing, version: 974cd7259abb9f23af87a8a6a140292bc76596b0 }
+  - { name: eduwisp-api, version: 0a5ba24e58db5480d7f85eddbfbe0b4b799df48f }
+  - { name: eduwisp-family, version: 414230acf1435a4ff49deb37b13520ace6bada68 }
+  - { name: eduwisp-dashboard, version: 65c9a6dbe3c49b9eee91bed587241221ab87e584 }
