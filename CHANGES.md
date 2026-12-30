@@ -1,5 +1,9 @@
 # Changelog — ansible-eduwisp
 
+## 1.0.30
+
+- Dashboard dei server anche in inglese; menu della lingua con il pulsante «Cambia» sempre visibile, perché la CSP blocca `onchange` (ADR-0049). *Dashboard in English; language menu works under the CSP.*
+
 ## 1.0.29
 
 - Pagine del modulo utenti anche in inglese: accesso con il codice, sicurezza dell'account, nuova password, importazione dei comuni (ADR-0049). *Users module pages in English too.*
