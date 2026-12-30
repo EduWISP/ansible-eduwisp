@@ -1,5 +1,9 @@
 # Changelog — ansible-eduwisp
 
+## 1.0.28
+
+- Ogni server carica gli elenchi ufficiali dei comuni (ISTAT per gli attivi, ANPR per i soppressi) con `eduwisp_comuni --ufficiali` (`eduwisp_platform_comuni_ufficiali`). *Every server loads the official ISTAT and ANPR municipality lists.*
+
 ## Non rilasciato / Unreleased
 
 - Rilascio 1.0.27: pacchetto `eduwisp-locales` con le traduzioni, `LocaleMiddleware`, lingue offerte e indirizzo `/i18n/` per il menu della lingua (ADR-0049), solo con `eduwisp_platform_lingue`; registrazione dei genitori con dati anagrafici e codice fiscale; elenco dei comuni (con `eduwisp_platform_comuni` la demo carica l'esempio). / *Release 1.0.27: translations, language menu, parent sign-up details, municipality list.*
