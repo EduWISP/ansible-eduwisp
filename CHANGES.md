@@ -1,5 +1,9 @@
 # Changelog — ansible-eduwisp
 
+## 1.0.31
+
+- Amministrazione della scuola anche in inglese: istituti, classi, studenti, planimetrie e beacon (ADR-0049). *School administration in English.*
+
 ## 1.0.30
 
 - Dashboard dei server anche in inglese; menu della lingua con il pulsante «Cambia» sempre visibile, perché la CSP blocca `onchange` (ADR-0049). *Dashboard in English; language menu works under the CSP.*
