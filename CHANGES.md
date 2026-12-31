@@ -1,5 +1,9 @@
 # Changelog — ansible-eduwisp
 
+## 1.0.32
+
+- Dashboard dei server: azione «Riavvia il server» e scheda «Registri» (ADR-0044, passo 3), agente `eduwisp-azione` versione 2 e chiavi `chiave-riavvia`, `chiave-registri`. L'elenco delle chiavi è in `eduwisp_dashboard_nomi_chiavi`. *Server dashboard: reboot and logs.*
+
 ## 1.0.31
 
 - Amministrazione della scuola anche in inglese: istituti, classi, studenti, planimetrie e beacon (ADR-0049). *School administration in English.*
