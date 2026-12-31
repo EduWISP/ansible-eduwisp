@@ -12,7 +12,7 @@ eduwisp_demo_data: false
 eduwisp_demo_data_reset: false
 
 # Rilascio della piattaforma: fissa le versioni dei moduli (file in releases/).
-eduwisp_platform_release: "1.0.31"
+eduwisp_platform_release: "1.0.32"
 # Solo per lo sviluppo: moduli e versioni (rami o commit) al posto del rilascio.
 # Esempio: [{ name: eduwisp-users, version: main }, ...]
 eduwisp_modules: []
@@ -323,9 +323,11 @@ eduwisp_dashboard_server: []
 # portare sulla dashboard; vuota: la dashboard genera le sue. La chiave «reinstalla» generata qui è
 # cifrata con una password casuale, nel file password-chiave-reinstalla accanto (solo root).
 eduwisp_dashboard_chiavi_da: ""
+# Una chiave per azione (R5); «reinstalla» è cifrata con una password (vedi sopra).
+eduwisp_dashboard_nomi_chiavi: [stato, aggiorna, backup, certificato, riavvia, registri, reinstalla, ripristina, gestione-proxy, gestione-certificato, gestione-backup, gestione-collega]
 eduwisp_dashboard_indirizzo: ""
 # Chiavi pubbliche delle azioni della dashboard, una per azione (R5), per esempio
 # { aggiorna: "ssh-ed25519 AAAA… dashboard-aggiorna" }. Vuoto = nessuna azione dalla dashboard.
 eduwisp_dashboard_chiavi_azioni: {}
 # Azioni che hanno senso su questo tipo di server (copia di eduwisp-dashboard/agente/eduwisp-azione).
-eduwisp_dashboard_azioni_previste: [aggiorna, backup, certificato, reinstalla, ripristina, gestione-certificato, gestione-collega]
+eduwisp_dashboard_azioni_previste: [aggiorna, backup, certificato, riavvia, registri, reinstalla, ripristina, gestione-certificato, gestione-collega]

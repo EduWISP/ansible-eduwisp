@@ -14,7 +14,9 @@ import os
 import subprocess
 import sys
 
-VERSIONE_AGENTE = 1
+VERSIONE_AGENTE = 2
+RIGHE_REGISTRI = 80
+LUNGHEZZA_RIGA = 300
 UNITA_AGGIORNA = "eduwisp-dashboard-aggiorna.service"
 UNITA_BACKUP = "eduwisp-backup.service"
 
@@ -63,7 +65,26 @@ def certificato():
     return {"esito": "fatta", "messaggio": "nginx ricaricato con il certificato attuale"}
 
 
-AZIONI = {"aggiorna": aggiorna, "backup": backup, "certificato": certificato}
+def riavvia():
+    """Riavvio tra un minuto: la risposta arriva alla dashboard prima che il server si spenga."""
+    rc, testo = _esegui("shutdown", "-r", "+1", "EduWISP: riavvio chiesto dalla dashboard dei server")
+    if rc != 0:
+        return {"esito": "errore", "messaggio": testo[-300:]}
+    return {"esito": "avviata", "messaggio": "riavvio tra un minuto"}
+
+
+def registri():
+    """Avvisi ed errori di sistema delle ultime 24 ore, solo lettura. La dashboard li mostra e non li tiene."""
+    rc, testo = _esegui("journalctl", "-p", "warning", "--since", "-24h", "-n", str(RIGHE_REGISTRI),
+                        "-o", "short-iso", "--no-pager", "-q", timeout=30)
+    if rc != 0:
+        return {"esito": "errore", "messaggio": testo[-300:]}
+    righe = [r[:LUNGHEZZA_RIGA] for r in testo.splitlines()][-RIGHE_REGISTRI:]
+    return {"esito": "fatta", "messaggio": f"{len(righe)} righe", "righe": righe}
+
+
+AZIONI = {"aggiorna": aggiorna, "backup": backup, "certificato": certificato, "riavvia": riavvia,
+          "registri": registri}
 
 
 def esegui(argv):
